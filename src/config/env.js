@@ -15,7 +15,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
 
-  FIREBASE_PROJECT_ID: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().min(1),
 
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
 });

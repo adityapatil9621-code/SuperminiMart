@@ -2,23 +2,30 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import compression from "compression";
+import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
+
 import { prisma } from "./config/database.js";
 import { redis } from "./config/redis.js";
-
 import { env, allowedOrigins } from "./config/env.js";
 import { logger } from "./shared/logger.js";
+
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
 app.disable("x-powered-by");
+
+// Enable when running behind one trusted cloud reverse proxy.
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
 
 app.use(helmet());
 
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow requests without an Origin header, such as health checks.
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -40,6 +47,8 @@ app.use(
   })
 );
 
+app.use(cookieParser());
+
 app.use(
   pinoHttp({
     logger,
@@ -47,7 +56,7 @@ app.use(
   })
 );
 
-// Liveness check: confirms that the API process is running.
+// Health checks
 app.get("/api/v1/health/live", (req, res) => {
   res.status(200).json({
     success: true,
@@ -55,8 +64,6 @@ app.get("/api/v1/health/live", (req, res) => {
   });
 });
 
-// Temporary readiness check.
-// Database and Redis dependency checks will be added in Step 2.
 app.get("/api/v1/health/ready", async (req, res) => {
   try {
     await Promise.all([
@@ -81,6 +88,9 @@ app.get("/api/v1/health/ready", async (req, res) => {
     });
   }
 });
+
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
 
 // Unknown routes
 app.use((req, res) => {
