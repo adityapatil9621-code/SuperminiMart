@@ -1,14 +1,17 @@
-import admin from "firebase-admin";
-import { logger } from "../shared/logger.js";
+import { initializeApp, getApps, applicationDefault } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+
 import { env } from "./env.js";
+import { logger } from "../shared/logger.js";
 
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.applicationDefault(),
-    projectId: env.FIREBASE_PROJECT_ID,
-  });
-}
+const firebaseApp =
+  getApps().length > 0
+    ? getApps()[0]
+    : initializeApp({
+        credential: applicationDefault(),
+        projectId: env.FIREBASE_PROJECT_ID,
+      });
 
-export const firebaseAuth = admin.auth();
+export const firebaseAuth = getAuth(firebaseApp);
 
 logger.info("Firebase Admin initialized");
