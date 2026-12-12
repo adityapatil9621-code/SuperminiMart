@@ -1,40 +1,86 @@
+
 import http from "node:http";
 
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./shared/logger.js";
 
-const server = http.createServer(app);
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from "./config/database.js";
 
-server.listen(env.PORT, () => {
-  logger.info(
-    `Super Mini Mart API running on port ${env.PORT}`
-  );
-});
+import {
+  connectRedis,
+  disconnectRedis,
+} from "./config/redis.js";
+
+const server = http.createServer(app);
 
 let shuttingDown = false;
 
-function shutdown(signal) {
+async function startServer() {
+  try {
+    // Connect dependencies before accepting API requests.
+    await connectDatabase();
+    await connectRedis();
+
+    server.listen(env.PORT, () => {
+      logger.info(`Super Mini Mart API running on port ${env.PORT}`);
+    });
+  } catch (error) {
+    logger.fatal(
+      { err: error },
+      "Application startup failed"
+    );
+
+    await Promise.allSettled([
+      disconnectDatabase(),
+      disconnectRedis(),
+    ]);
+
+    process.exit(1);
+  }
+}
+
+async function shutdown(signal) {
   if (shuttingDown) return;
 
   shuttingDown = true;
 
-  logger.info(`${signal} received. Shutting down gracefully.`);
+  logger.info(`${signal}: graceful shutdown started`);
 
-  server.close((error) => {
-    if (error) {
-      logger.error(error, "Server shutdown failed");
-      process.exitCode = 1;
-    }
-
-    process.exit();
-  });
-
-  setTimeout(() => {
+  const forceExit = setTimeout(() => {
     logger.error("Graceful shutdown timed out");
     process.exit(1);
-  }, 10000).unref();
+  }, 15000);
+
+  forceExit.unref();
+
+  if (server.listening) {
+    server.close(async (error) => {
+      if (error) {
+        logger.error({ err: error }, "HTTP server shutdown failed");
+      }
+
+      await Promise.allSettled([
+        disconnectDatabase(),
+        disconnectRedis(),
+      ]);
+
+      process.exit(error ? 1 : 0);
+    });
+  } else {
+    await Promise.allSettled([
+      disconnectDatabase(),
+      disconnectRedis(),
+    ]);
+
+    process.exit(0);
+  }
 }
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+
+startServer();

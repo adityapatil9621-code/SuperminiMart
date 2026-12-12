@@ -12,9 +12,8 @@ const envSchema = z.object({
     .string()
     .default("http://localhost:5173"),
 
-  DATABASE_URL: z.string().optional(),
-
-  REDIS_URL: z.string().optional(),
+  DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().min(1),
 
   FIREBASE_PROJECT_ID: z.string().optional(),
 
