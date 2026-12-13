@@ -9,6 +9,10 @@ import { prisma } from "./config/database.js";
 import { redis } from "./config/redis.js";
 import { env, allowedOrigins } from "./config/env.js";
 import { logger } from "./shared/logger.js";
+import cookieParser from "cookie-parser";
+import authRoutes from "./modules/auth/auth.routes.js";
+
+app.use(cookieParser());
 
 import authRoutes from "./modules/auth/auth.routes.js";
 

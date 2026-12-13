@@ -1,7 +1,21 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# Dependencies
+**/node_modules/
 
-/src/generated/prisma
-credentials/
-.env
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/credentials/
+
+# Generated files
+**/src/generated/prisma/
+**/dist/
+**/build/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
