@@ -1,3 +1,4 @@
+
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -9,18 +10,14 @@ import { prisma } from "./config/database.js";
 import { redis } from "./config/redis.js";
 import { env, allowedOrigins } from "./config/env.js";
 import { logger } from "./shared/logger.js";
-import cookieParser from "cookie-parser";
-import authRoutes from "./modules/auth/auth.routes.js";
-
-app.use(cookieParser());
-
+import { requireSameOrigin } from "./shared/same-origin.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
+// Security
 app.disable("x-powered-by");
 
-// Enable when running behind one trusted cloud reverse proxy.
 if (env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
@@ -31,17 +28,20 @@ app.use(
   cors({
     origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
+         return callback(null, true);
       }
 
-      return callback(new Error("Origin not allowed by CORS"));
+      const error = new Error("Origin not allowed by CORS");
+      error.status = 403;
+
+      return callback(error);
     },
     credentials: true,
   })
 );
 
+// Request processing
 app.use(compression());
-
 app.use(express.json({ limit: "1mb" }));
 
 app.use(
@@ -59,6 +59,7 @@ app.use(
     autoLogging: true,
   })
 );
+app.use("/api/v1", requireSameOrigin);
 
 // Health checks
 app.get("/api/v1/health/live", (req, res) => {
@@ -93,7 +94,7 @@ app.get("/api/v1/health/ready", async (req, res) => {
   }
 });
 
-// Authentication routes
+// Authentication
 app.use("/api/v1/auth", authRoutes);
 
 // Unknown routes
@@ -119,12 +120,19 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
-  res.status(err.status || 500).json({
-    success: false,
-    message:
-      env.NODE_ENV === "production"
-        ? "Internal server error"
-        : err.message,
+  const statusCode =
+     Number.isInteger(err.status) &&
+     err.status >= 400 &&
+     err.status < 500
+       ? err.status
+       : 500;
+
+  res.status(statusCode).json({
+     success: false,
+     message:
+    statusCode !== 500 || env.NODE_ENV !== "production"
+      ? err.message
+      : "Internal server error",
   });
 });
 

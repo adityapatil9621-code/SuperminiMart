@@ -1,4 +1,6 @@
+
 import { prisma } from "../../config/database.js";
+import { env } from "../../config/env.js";
 import {
   createUserSession,
   revokeSession,
@@ -6,17 +8,25 @@ import {
 
 const COOKIE_NAME = "smm_session";
 
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: env.NODE_ENV === "production",
   sameSite: "lax",
   path: "/",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+  maxAge: SESSION_DURATION_MS,
 };
 
+function setNoStore(res) {
+  res.setHeader("Cache-Control", "no-store");
+}
+
 export async function createSession(req, res, next) {
+  setNoStore(res);
+
   try {
-    const { idToken } = req.body;
+    const { idToken } = req.body ?? {};
 
     if (typeof idToken !== "string" || !idToken.trim()) {
       return res.status(400).json({
@@ -38,12 +48,25 @@ export async function createSession(req, res, next) {
       expiresAt: result.expiresAt,
     });
   } catch (error) {
-    if (error.code === "auth/id-token-expired" ||
-        error.code === "auth/argument-error" ||
-        error.code === "auth/invalid-id-token") {
+    if (
+      [
+        "auth/id-token-expired",
+        "auth/argument-error",
+        "auth/invalid-id-token",
+        "auth/id-token-revoked",
+      ].includes(error.code)
+    ) {
       return res.status(401).json({
         success: false,
         message: "Invalid or expired Firebase token",
+      });
+    }
+
+    if (error.code === "auth/user-disabled" ||
+        error.message === "USER_DISABLED") {
+      return res.status(403).json({
+        success: false,
+        message: "This account has been disabled",
       });
     }
 
@@ -54,18 +77,13 @@ export async function createSession(req, res, next) {
       });
     }
 
-    if (error.message === "USER_DISABLED") {
-      return res.status(403).json({
-        success: false,
-        message: "This account has been disabled",
-      });
-    }
-
-    next(error);
+    return next(error);
   }
 }
 
 export async function getCurrentUser(req, res) {
+  setNoStore(res);
+
   return res.status(200).json({
     success: true,
     user: {
@@ -79,6 +97,8 @@ export async function getCurrentUser(req, res) {
 }
 
 export async function logout(req, res, next) {
+  setNoStore(res);
+
   try {
     const token = req.cookies?.[COOKIE_NAME];
 
@@ -96,11 +116,13 @@ export async function logout(req, res, next) {
       message: "Logged out successfully",
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 }
 
 export async function getSessions(req, res, next) {
+  setNoStore(res);
+
   try {
     const sessions = await prisma.authSession.findMany({
       where: {
@@ -123,11 +145,13 @@ export async function getSessions(req, res, next) {
       sessions,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 }
 
 export async function revokeDeviceSession(req, res, next) {
+  setNoStore(res);
+
   try {
     const result = await prisma.authSession.updateMany({
       where: {
@@ -152,6 +176,6 @@ export async function revokeDeviceSession(req, res, next) {
       message: "Device session revoked",
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 }
