@@ -16,8 +16,12 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1),
 
   FIREBASE_PROJECT_ID: z.string().min(1),
+  CLOUDINARY_CLOUD_NAME: z.string().min(1),
+  CLOUDINARY_API_KEY: z.string().min(1),
+  CLOUDINARY_API_SECRET: z.string().min(1),
 
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
+  
 });
 
 const result = envSchema.safeParse(process.env);

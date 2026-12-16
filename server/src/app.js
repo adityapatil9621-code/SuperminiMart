@@ -5,13 +5,16 @@ import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
-
+import categoryRoutes from "./modules/categories/category.routes.js";
+import productRoutes from "./modules/products/product.routes.js";
 import { prisma } from "./config/database.js";
 import { redis } from "./config/redis.js";
 import { env, allowedOrigins } from "./config/env.js";
 import { logger } from "./shared/logger.js";
 import { requireSameOrigin } from "./shared/same-origin.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import uploadRoutes from "./modules/uploads/upload.routes.js";
+
 
 const app = express();
 
@@ -96,15 +99,22 @@ app.get("/api/v1/health/ready", async (req, res) => {
 
 // Authentication
 app.use("/api/v1/auth", authRoutes);
+// Categories
+app.use("/api/v1/categories", categoryRoutes);
 
-// Unknown routes
+// Products
+app.use("/api/v1/products", productRoutes);
+
+// Uploads
+app.use("/api/v1/uploads", uploadRoutes);
+
+// Unknown routes — must remain last
 app.use((req, res) => {
   res.status(404).json({
     success: false,
     message: "API route not found",
   });
 });
-
 // Central error handler
 app.use((err, req, res, next) => {
   logger.error(
