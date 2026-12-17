@@ -1,6 +1,7 @@
 import { findSession } from "./auth.service.js";
 
 export async function requireAuth(req, res, next) {
+  res.setHeader("Cache-Control", "no-store");
   try {
     const token = req.cookies?.smm_session;
 
@@ -37,6 +38,7 @@ export async function requireAuth(req, res, next) {
 }
 
 export function requireAdmin(req, res, next) {
+  res.setHeader("Cache-Control", "no-store");
   if (!req.user) {
     return res.status(401).json({
       success: false,

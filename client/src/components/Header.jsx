@@ -9,8 +9,14 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+import { useAuthStore } from "../store/authStore";
+
 export default function Header({ cartCount, onSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Get the logged-in user from Zustand
+  const user = useAuthStore((state) => state.user);
 
   return (
     <header className="site-header">
@@ -20,13 +26,13 @@ export default function Header({ cartCount, onSearch }) {
       </div>
 
       <div className="header-main container">
-        <a href="/" className="brand">
+        <Link to="/" className="brand">
           <span className="brand-mark">S</span>
           <span>
             <strong>Super Mini Mart</strong>
             <small>EVERYDAY FRESHNESS</small>
           </span>
-        </a>
+        </Link>
 
         <div className="location">
           <MapPin size={17} />
@@ -47,14 +53,21 @@ export default function Header({ cartCount, onSearch }) {
         </label>
 
         <div className="header-actions">
-          <button className="icon-button" aria-label="Account">
+          <Link
+            to={user?.role === "ADMIN" ? "/admin" : "/login"}
+            className="icon-button"
+            aria-label={user ? "Admin dashboard" : "Login"}
+            title={user ? "Admin dashboard" : "Login"}
+          >
             <UserRound size={21} />
-          </button>
+          </Link>
+
           <button className="cart-button">
             <ShoppingBag size={19} />
             <span>Cart</span>
             <b>{cartCount}</b>
           </button>
+
           <button
             className="mobile-menu"
             onClick={() => setMenuOpen(!menuOpen)}

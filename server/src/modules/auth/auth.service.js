@@ -14,7 +14,10 @@ export async function createUserSession(idToken, metadata = {}) {
   const phone = decoded.phone_number;
 
   if (!phone) {
-    throw new Error("A verified phone number is required");
+     const error = new Error("A verified phone number is required.");
+     error.status = 400;
+     error.code = "PHONE_NUMBER_REQUIRED";
+     throw error;
   }
 
   const user = await prisma.user.upsert({
