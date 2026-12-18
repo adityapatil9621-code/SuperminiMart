@@ -1,10 +1,10 @@
+
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
-  
 } from "react-router-dom";
 
 import Header from "./components/Header";
@@ -16,6 +16,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import LoginPage from "./pages/LoginPage";
 import AdminUploadPage from "./pages/AdminUploadPage";
+import ProfilePage from "./pages/ProfilePage";
 
 import { useAuthStore } from "./store/authStore";
 
@@ -78,18 +79,20 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
 
+      <Route path="/login" element={<GuestRoute />} />
+
       <Route
-        path="/login"
-        element={<GuestRoute />}
-      />
+        element={
+          <ProtectedRoute allowedRoles={["CUSTOMER", "ADMIN"]} />
+        }
+      >
+        <Route path="/profile" element={<ProfilePage />} />
+      </Route>
 
       <Route
         element={<ProtectedRoute allowedRoles={["ADMIN"]} />}
       >
-        <Route
-          path="/admin"
-          element={<AdminUploadPage />}
-        />
+        <Route path="/admin" element={<AdminUploadPage />} />
       </Route>
 
       <Route
@@ -98,7 +101,7 @@ function AppRoutes() {
       />
     </Routes>
   );
-} 
+}
 
 function GuestRoute() {
   const user = useAuthStore((state) => state.user);

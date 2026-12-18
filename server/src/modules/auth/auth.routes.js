@@ -10,6 +10,7 @@ import {
   revokeDeviceSession,
   requestOtp,
   verifyPhoneOtp,
+  updateCurrentUser,
 } from "./auth.controller.js";
 
 
@@ -40,6 +41,7 @@ router.post("/session", authSessionLimiter, createSession);
 
 // Current customer
 router.get("/me", requireAuth, getCurrentUser);
+router.patch("/me", requireAuth, updateCurrentUser);
 
 // Logout
 router.post("/logout", requireAuth, logout);

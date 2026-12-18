@@ -54,10 +54,10 @@ export default function Header({ cartCount, onSearch }) {
 
         <div className="header-actions">
           <Link
-            to={user?.role === "ADMIN" ? "/admin" : "/login"}
-            className="icon-button"
-            aria-label={user ? "Admin dashboard" : "Login"}
-            title={user ? "Admin dashboard" : "Login"}
+             to={user ? "/profile" : "/login"}
+             className="icon-button"
+             aria-label={user ? "My Profile" : "Login"}
+             title={user ? "My Profile" : "Login"}
           >
             <UserRound size={21} />
           </Link>
