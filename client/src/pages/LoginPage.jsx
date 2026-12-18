@@ -1,13 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  signOut,
-} from "firebase/auth";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-import { auth } from "../config/firebase";
 import api from "../lib/api";
 import { useAuthStore } from "../store/authStore";
 
@@ -17,36 +11,13 @@ export default function LoginPage() {
 
   const [phone, setPhone] = useState("+91");
   const [otp, setOtp] = useState("");
-  const [confirmation, setConfirmation] = useState(null);
+  const [otpRequested, setOtpRequested] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const verifierRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      verifierRef.current?.clear();
-      verifierRef.current = null;
-    };
-  }, []);
-
-  function getVerifier() {
-    if (!verifierRef.current) {
-      verifierRef.current = new RecaptchaVerifier(
-        auth,
-        "recaptcha-container",
-        {
-          size: "normal",
-          callback: () => setError(""),
-          "expired-callback": () => {
-            setError("Verification expired. Please try again.");
-          },
-        }
-      );
-    }
-
-    return verifierRef.current;
+  function normalizePhone(value) {
+    return value.replace(/[\s-]/g, "");
   }
 
   async function sendOtp(event) {
@@ -54,33 +25,28 @@ export default function LoginPage() {
     setError("");
     setMessage("");
 
-    const normalizedPhone = phone.replace(/\s+/g, "");
+    const normalizedPhone = normalizePhone(phone);
 
-    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-      setError("Enter a valid phone number with country code.");
+    if (!/^\+91[6-9]\d{9}$/.test(normalizedPhone)) {
+      setError("Enter a valid 10-digit Indian mobile number.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const verifier = getVerifier();
-      const result = await signInWithPhoneNumber(
-        auth,
-        normalizedPhone,
-        verifier
+      await api.post("/auth/otp/request", {
+        phone: normalizedPhone,
+      });
+
+      setPhone(normalizedPhone);
+      setOtpRequested(true);
+      setMessage(
+        "OTP generated successfully. Check the backend terminal for your development OTP."
       );
-
-      setConfirmation(result);
-      setMessage("OTP sent successfully. Check your phone.");
     } catch (err) {
-      verifierRef.current?.clear();
-      verifierRef.current = null;
-
       setError(
-        err.code === "auth/too-many-requests"
-          ? "Too many attempts. Try again later."
-          : err.message || "Unable to send OTP."
+        err.response?.data?.message || "Unable to request OTP. Please try again."
       );
     } finally {
       setLoading(false);
@@ -90,18 +56,19 @@ export default function LoginPage() {
   async function verifyOtp(event) {
     event.preventDefault();
     setError("");
+    setMessage("");
+
+    if (!/^\d{6}$/.test(otp)) {
+      setError("Enter a valid 6-digit OTP.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      if (!confirmation) {
-        throw new Error("Request an OTP first.");
-      }
-
-      const result = await confirmation.confirm(otp);
-      const idToken = await result.user.getIdToken(true);
-
-      const response = await api.post("/auth/session", {
-        idToken,
+      const response = await api.post("/auth/otp/verify", {
+        phone: normalizePhone(phone),
+        otp,
       });
 
       setUser(response.data.user);
@@ -111,20 +78,19 @@ export default function LoginPage() {
         { replace: true }
       );
     } catch (err) {
-      try {
-        await signOut(auth);
-      } catch {
-        // Ignore cleanup errors.
-      }
-
       setError(
-        err.response?.data?.message ||
-          err.message ||
-          "OTP verification failed."
+        err.response?.data?.message || "OTP verification failed. Try again."
       );
     } finally {
       setLoading(false);
     }
+  }
+
+  function changePhone() {
+    setOtpRequested(false);
+    setOtp("");
+    setError("");
+    setMessage("");
   }
 
   return (
@@ -139,15 +105,15 @@ export default function LoginPage() {
           <ShieldCheck size={28} />
         </div>
 
-        <h1>{confirmation ? "Verify your number" : "Welcome back"}</h1>
+        <h1>{otpRequested ? "Verify your number" : "Welcome back"}</h1>
 
         <p className="auth-description">
-          {confirmation
-            ? `Enter the OTP sent to ${phone}.`
+          {otpRequested
+            ? `Enter the 6-digit OTP for ${phone}.`
             : "Sign in securely using your mobile number."}
         </p>
 
-        {!confirmation ? (
+        {!otpRequested ? (
           <form onSubmit={sendOtp}>
             <label htmlFor="phone">Mobile number</label>
 
@@ -160,8 +126,6 @@ export default function LoginPage() {
               autoComplete="tel"
               required
             />
-
-            <div id="recaptcha-container" />
 
             <button className="auth-submit" disabled={loading}>
               {loading ? "Sending OTP..." : "Send OTP"}
@@ -195,14 +159,8 @@ export default function LoginPage() {
             <button
               type="button"
               className="auth-back"
-              onClick={() => {
-                setConfirmation(null);
-                setOtp("");
-                setError("");
-                setMessage("");
-                verifierRef.current?.clear();
-                verifierRef.current = null;
-              }}
+              onClick={changePhone}
+              disabled={loading}
             >
               <ArrowLeft size={15} /> Change phone number
             </button>
@@ -213,7 +171,7 @@ export default function LoginPage() {
         {message && <p className="auth-success">{message}</p>}
 
         <p className="auth-footnote">
-          Your number is verified securely using Firebase.
+          Your phone number is verified securely using our OTP authentication.
         </p>
       </section>
     </main>

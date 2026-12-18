@@ -1,7 +1,11 @@
 
 import { prisma } from "../../config/database.js";
 import { env } from "../../config/env.js";
+
+import { generateOtp, verifyOtp } from "./otp.service.js";
+
 import {
+  createPhoneUserSession,
   createUserSession,
   revokeSession,
 } from "./auth.service.js";
@@ -176,6 +180,107 @@ export async function revokeDeviceSession(req, res, next) {
       message: "Device session revoked",
     });
   } catch (error) {
+    return next(error);
+  }
+}
+
+export async function requestOtp(req, res, next) {
+  setNoStore(res);
+
+  try {
+    // SMS delivery has not been configured yet.
+    // Never expose development OTPs in production.
+    if (env.NODE_ENV === "production") {
+      return res.status(503).json({
+        success: false,
+        message: "OTP delivery is not configured.",
+      });
+    }
+
+    const { phone } = req.body ?? {};
+
+    if (typeof phone !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "A valid phone number is required.",
+      });
+    }
+
+    const result = await generateOtp(phone);
+
+    // Development only. This must never run in production.
+    console.info(`[DEV OTP] ${result.phone}: ${result.otp}`);
+
+    return res.status(200).json({
+      success: true,
+      message: "Development OTP generated. Check the server terminal.",
+      expiresIn: result.expiresIn,
+    });
+  } catch (error) {
+    if (error.message === "INVALID_PHONE") {
+      return res.status(400).json({
+        success: false,
+        message: "Use a valid Indian mobile number with +91.",
+      });
+    }
+
+    return next(error);
+  }
+}
+
+export async function verifyPhoneOtp(req, res, next) {
+  setNoStore(res);
+
+  try {
+    const { phone, otp } = req.body ?? {};
+
+    if (
+      typeof phone !== "string" ||
+      typeof otp !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Phone number and OTP are required.",
+      });
+    }
+
+    const verification = await verifyOtp(phone, otp);
+
+    if (!verification.verified) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired OTP.",
+      });
+    }
+
+    const result = await createPhoneUserSession(phone, {
+      userAgent: req.get("user-agent"),
+      ipAddress: req.ip,
+    });
+
+    res.cookie(COOKIE_NAME, result.token, cookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      message: "Phone number verified successfully.",
+      user: result.user,
+      expiresAt: result.expiresAt,
+    });
+  } catch (error) {
+    if (error.message === "INVALID_PHONE") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid phone number.",
+      });
+    }
+
+    if (error.message === "USER_DISABLED") {
+      return res.status(403).json({
+        success: false,
+        message: "This account has been disabled.",
+      });
+    }
+
     return next(error);
   }
 }

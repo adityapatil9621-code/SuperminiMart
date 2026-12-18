@@ -19,6 +19,7 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
+  OTP_HASH_SECRET: z.string().min(32),
 
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
   

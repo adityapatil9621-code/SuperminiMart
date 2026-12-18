@@ -1,7 +1,4 @@
 import { create } from "zustand";
-import { signOut } from "firebase/auth";
-
-import { auth } from "../config/firebase";
 import api from "../lib/api";
 
 export const useAuthStore = create((set) => ({
@@ -38,12 +35,6 @@ export const useAuthStore = create((set) => ({
     try {
       await api.post("/auth/logout");
     } finally {
-      try {
-        await signOut(auth);
-      } catch {
-        // Backend session has already been cleared.
-      }
-
       set({
         user: null,
         authenticated: false,

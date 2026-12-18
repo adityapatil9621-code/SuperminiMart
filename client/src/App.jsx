@@ -66,7 +66,9 @@ function HomePage() {
 }
 
 function AppRoutes() {
-  const restoreSession = useAuthStore((state) => state.restoreSession);
+  const restoreSession = useAuthStore(
+    (state) => state.restoreSession
+  );
 
   useEffect(() => {
     restoreSession();
@@ -75,15 +77,51 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
 
-      <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-        <Route path="/admin" element={<AdminUploadPage />} />
+      <Route
+        path="/login"
+        element={<GuestRoute />}
+      />
+
+      <Route
+        element={<ProtectedRoute allowedRoles={["ADMIN"]} />}
+      >
+        <Route
+          path="/admin"
+          element={<AdminUploadPage />}
+        />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
     </Routes>
   );
+} 
+
+function GuestRoute() {
+  const user = useAuthStore((state) => state.user);
+  const loading = useAuthStore((state) => state.loading);
+
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        Checking your session...
+      </div>
+    );
+  }
+
+  if (user) {
+    return (
+      <Navigate
+        to={user.role === "ADMIN" ? "/admin" : "/"}
+        replace
+      />
+    );
+  }
+
+  return <LoginPage />;
 }
 
 export default function App() {

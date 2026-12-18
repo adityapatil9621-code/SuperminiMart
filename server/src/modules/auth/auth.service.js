@@ -65,6 +65,46 @@ export async function createUserSession(idToken, metadata = {}) {
     expiresAt,
   };
 }
+export async function createPhoneUserSession(phone, metadata = {}) {
+  const user = await prisma.user.upsert({
+    where: { phone },
+    update: {},
+    create: {
+      phone,
+      firebaseUid: null,
+      role: "CUSTOMER",
+    },
+  });
+
+  if (!user.isActive) {
+    throw new Error("USER_DISABLED");
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+
+  await prisma.authSession.create({
+    data: {
+      userId: user.id,
+      tokenHash: hashToken(rawToken),
+      expiresAt,
+      userAgent: metadata.userAgent ?? null,
+      ipAddress: metadata.ipAddress ?? null,
+    },
+  });
+
+  return {
+    user: {
+      id: user.id,
+      phone: user.phone,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    token: rawToken,
+    expiresAt,
+  };
+}
 
 export async function findSession(rawToken) {
   const tokenHash = hashToken(rawToken);
