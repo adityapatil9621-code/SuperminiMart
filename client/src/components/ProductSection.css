@@ -1,0 +1,48 @@
+.product-quantity-control {
+  min-width: 112px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px;
+  border: 1px solid #9bb28b;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green);
+}
+
+.product-quantity-control button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: #eff4e9;
+  color: var(--green);
+}
+
+.product-quantity-control button:hover:not(:disabled) {
+  background: #e2ecd9;
+}
+
+.product-quantity-control button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.product-quantity-control span {
+  min-width: 18px;
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .product-quantity-control {
+    min-width: 104px;
+    height: 42px;
+  }
+}
