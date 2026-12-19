@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -25,7 +24,7 @@ import { useAuthStore } from "./store/authStore";
 import api from "./lib/api";
 
 function HomePage() {
-  const [cartCount, setCartCount] = useState(0);
+  const [cartItems, setCartItems] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [cartMessage, setCartMessage] = useState("");
@@ -33,23 +32,33 @@ function HomePage() {
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
 
-  const refreshCartCount = useCallback(async () => {
+  const refreshCart = useCallback(async () => {
     if (!user) {
-      setCartCount(0);
+      setCartItems([]);
       return;
     }
 
     try {
       const response = await api.get("/cart");
-      setCartCount(response.data.cart?.totalItems ?? 0);
+      setCartItems(response.data.cart?.items ?? []);
     } catch (error) {
-      console.error("Failed to load cart count:", error);
+      console.error("Failed to load cart:", error);
     }
   }, [user]);
 
   useEffect(() => {
-    refreshCartCount();
-  }, [refreshCartCount]);
+    refreshCart();
+  }, [refreshCart]);
+
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  function showCartMessage(message) {
+    setCartMessage(message);
+    window.setTimeout(() => setCartMessage(""), 2500);
+  }
 
   async function addToCart(variantId) {
     if (!user) {
@@ -58,20 +67,31 @@ function HomePage() {
     }
 
     try {
-      setCartMessage("");
-
       const response = await api.post("/cart/items", {
         variantId,
         quantity: 1,
       });
 
-      setCartCount(response.data.cart?.totalItems ?? 0);
-      setCartMessage(response.data.message || "Added to cart.");
-
-      window.setTimeout(() => setCartMessage(""), 2500);
+      setCartItems(response.data.cart?.items ?? []);
+      showCartMessage(response.data.message || "Added to cart.");
     } catch (error) {
-      setCartMessage(
+      showCartMessage(
         error.response?.data?.message || "Could not add product to cart."
+      );
+    }
+  }
+
+  async function updateCartQuantity(item, quantity) {
+    try {
+      const response =
+        quantity <= 0
+          ? await api.delete(`/cart/items/${item.id}`)
+          : await api.patch(`/cart/items/${item.id}`, { quantity });
+
+      setCartItems(response.data.cart?.items ?? []);
+    } catch (error) {
+      showCartMessage(
+        error.response?.data?.message || "Could not update cart quantity."
       );
     }
   }
@@ -103,7 +123,9 @@ function HomePage() {
         <ProductSection
           search={search}
           selectedCategory={selectedCategory}
+          cartItems={cartItems}
           onAdd={addToCart}
+          onUpdateQuantity={updateCartQuantity}
         />
       </main>
 

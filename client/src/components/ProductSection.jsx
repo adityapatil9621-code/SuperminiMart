@@ -1,7 +1,7 @@
-
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag, ArrowRight } from "lucide-react";
+import { ShoppingBag, ArrowRight, Minus, Plus } from "lucide-react";
 import api from "../lib/api";
+import "./ProductSection.css";
 
 const FALLBACK_IMAGE =
   "https://placehold.co/600x400/f0f0e8/245c3c?text=Super+Mini+Mart";
@@ -9,11 +9,14 @@ const FALLBACK_IMAGE =
 export default function ProductSection({
   search,
   selectedCategory,
+  cartItems = [],
   onAdd,
+  onUpdateQuantity,
 }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [busyVariant, setBusyVariant] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -68,6 +71,17 @@ export default function ProductSection({
     });
   }, [products, search, selectedCategory]);
 
+  async function changeQuantity(item, quantity) {
+    if (!onUpdateQuantity || busyVariant) return;
+
+    setBusyVariant(item.variantId);
+    try {
+      await onUpdateQuantity(item, quantity);
+    } finally {
+      setBusyVariant(null);
+    }
+  }
+
   if (loading) {
     return (
       <section className="section products-section" id="products">
@@ -118,6 +132,10 @@ export default function ProductSection({
               const variant = product.variants?.[0];
               const image =
                 product.images?.[0]?.imageUrl || FALLBACK_IMAGE;
+              const cartItem = variant
+                ? cartItems.find((item) => item.variantId === variant.id)
+                : null;
+              const isBusy = busyVariant === variant?.id;
 
               return (
                 <article className="product-card" key={product.id}>
@@ -151,15 +169,44 @@ export default function ProductSection({
                           )}
                       </div>
 
-                      <button
-                        className="add-button"
-                        disabled={!variant}
-                        onClick={() => onAdd(variant.id)}
-                        aria-label={`Add ${product.name} to cart`}
-                      >
-                        <ShoppingBag size={17} />
-                        Add
-                      </button>
+                      {!cartItem ? (
+                        <button
+                          className="add-button"
+                          disabled={!variant}
+                          onClick={() => onAdd(variant.id)}
+                          aria-label={`Add ${product.name} to cart`}
+                        >
+                          <ShoppingBag size={17} />
+                          Add
+                        </button>
+                      ) : (
+                        <div
+                          className="product-quantity-control"
+                          aria-label={`Quantity of ${product.name} in cart`}
+                        >
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${product.name} quantity`}
+                            disabled={isBusy}
+                            onClick={() =>
+                              changeQuantity(cartItem, cartItem.quantity - 1)
+                            }
+                          >
+                            <Minus size={16} />
+                          </button>
+                          <span aria-live="polite">{cartItem.quantity}</span>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${product.name} quantity`}
+                            disabled={isBusy || cartItem.quantity >= 99}
+                            onClick={() =>
+                              changeQuantity(cartItem, cartItem.quantity + 1)
+                            }
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>
