@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import api from "../lib/api";
 import Header from "../components/Header";
@@ -13,6 +13,7 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [busyItem, setBusyItem] = useState(null);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   async function loadCart() {
     try {
@@ -242,7 +243,7 @@ export default function CartPage() {
                     cart.hasUnavailableItems
                   }
                   onClick={() => {
-                    setError("Checkout will be available in the next step.");
+                    navigate("/checkout");
                   }}
                 >
                   Proceed to checkout

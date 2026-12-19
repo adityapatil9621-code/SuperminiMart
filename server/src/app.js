@@ -1,6 +1,7 @@
 
 import express from "express";
 import helmet from "helmet";
+import checkoutRoutes from "./modules/checkout/checkout.routes.js";
 import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
@@ -107,7 +108,7 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/cart", cartRoutes);
 // Products
 app.use("/api/v1/products", productRoutes);
-
+app.use("/api/v1/checkout", checkoutRoutes);
 // Uploads
 app.use("/api/v1/uploads", uploadRoutes);
 
