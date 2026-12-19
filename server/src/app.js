@@ -14,8 +14,8 @@ import { logger } from "./shared/logger.js";
 import { requireSameOrigin } from "./shared/same-origin.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import uploadRoutes from "./modules/uploads/upload.routes.js";
-
-
+import addressRoutes from "./modules/addresses/address.routes.js";
+import cartRoutes from "./modules/cart/cart.routes.js";
 const app = express();
 
 // Security
@@ -99,9 +99,12 @@ app.get("/api/v1/health/ready", async (req, res) => {
 
 // Authentication
 app.use("/api/v1/auth", authRoutes);
+
+// Addresses
+app.use("/api/v1/addresses", addressRoutes);
 // Categories
 app.use("/api/v1/categories", categoryRoutes);
-
+app.use("/api/v1/cart", cartRoutes);
 // Products
 app.use("/api/v1/products", productRoutes);
 

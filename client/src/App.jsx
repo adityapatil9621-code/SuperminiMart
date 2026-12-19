@@ -1,10 +1,11 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
+  useNavigate,
 } from "react-router-dom";
 
 import Header from "./components/Header";
@@ -17,50 +18,95 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import AdminUploadPage from "./pages/AdminUploadPage";
 import ProfilePage from "./pages/ProfilePage";
+import AddressesPage from "./pages/AddressesPage";
+import CartPage from "./pages/CartPage";
 
 import { useAuthStore } from "./store/authStore";
+import api from "./lib/api";
 
 function HomePage() {
-  const [cart, setCart] = useState([]);
+  const [cartCount, setCartCount] = useState(0);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [cartMessage, setCartMessage] = useState("");
 
-  function addToCart(product) {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
+  const user = useAuthStore((state) => state.user);
+  const navigate = useNavigate();
 
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
+  const refreshCartCount = useCallback(async () => {
+    if (!user) {
+      setCartCount(0);
+      return;
+    }
 
-      return [...current, { ...product, quantity: 1 }];
-    });
+    try {
+      const response = await api.get("/cart");
+      setCartCount(response.data.cart?.totalItems ?? 0);
+    } catch (error) {
+      console.error("Failed to load cart count:", error);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    refreshCartCount();
+  }, [refreshCartCount]);
+
+  async function addToCart(variantId) {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setCartMessage("");
+
+      const response = await api.post("/cart/items", {
+        variantId,
+        quantity: 1,
+      });
+
+      setCartCount(response.data.cart?.totalItems ?? 0);
+      setCartMessage(response.data.message || "Added to cart.");
+
+      window.setTimeout(() => setCartMessage(""), 2500);
+    } catch (error) {
+      setCartMessage(
+        error.response?.data?.message || "Could not add product to cart."
+      );
+    }
   }
-
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
 
   return (
     <>
       <Header cartCount={cartCount} onSearch={setSearch} />
+
+      {cartMessage && (
+        <div className="cart-toast" role="status">
+          {cartMessage}
+          <button
+            onClick={() => setCartMessage("")}
+            aria-label="Dismiss message"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <main>
         <Hero />
+
         <CategorySection
           selectedCategory={selectedCategory}
           onSelect={setSelectedCategory}
         />
+
         <ProductSection
           search={search}
           selectedCategory={selectedCategory}
           onAdd={addToCart}
         />
       </main>
+
       <Footer />
     </>
   );
@@ -78,7 +124,6 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-
       <Route path="/login" element={<GuestRoute />} />
 
       <Route
@@ -87,6 +132,8 @@ function AppRoutes() {
         }
       >
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/addresses" element={<AddressesPage />} />
+        <Route path="/cart" element={<CartPage />} />
       </Route>
 
       <Route
@@ -95,10 +142,7 @@ function AppRoutes() {
         <Route path="/admin" element={<AdminUploadPage />} />
       </Route>
 
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

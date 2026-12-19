@@ -91,10 +91,23 @@ export default function ProfilePage() {
             <button
               className="profile-nav-item active"
               type="button"
+              onClick={() => navigate("/addresses")}
+
             >
               <span>👤</span>
               Personal information
             </button>
+
+
+            <button
+               className="profile-nav-item"
+               type="button"
+               onClick={() => navigate("/addresses")}
+            >
+               <span>📍</span>
+               Manage addresses
+            </button>
+
 
             <button
               className="profile-nav-item"
