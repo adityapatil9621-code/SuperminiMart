@@ -19,6 +19,8 @@ import AdminLayout from "./admin/Adminlayout";
 import DashboardPage from "./admin/pages/DashboardPage";
 import ProductsPage from "./admin/pages/ProductsPage";
 import OrdersPage from "./admin/pages/OrdersPage";
+import AddProductPage from "./admin/pages/AddProductPage";
+import InventoryPage from "./admin/pages/InventoryPage";
 import ProfilePage from "./pages/ProfilePage";
 import AddressesPage from "./pages/AddressesPage";
 import CartPage from "./pages/CartPage";
@@ -170,11 +172,11 @@ function AppRoutes() {
           <Route index element={<DashboardPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<OrdersPage />} />
-          <Route path="inventory" element={<AdminSection title="Inventory" detail="Stock adjustments and movement history are the next implementation stage." />} />
+          <Route path="inventory" element={<InventoryPage />} />
           <Route path="import" element={<AdminSection title="Bulk product import" detail="Excel upload, validation preview and import processing are not wired yet." />} />
           <Route path="promotions" element={<AdminSection title="Promotions" detail="Promotion rules, schedules and coupons are the next implementation stage." />} />
           <Route path="notifications" element={<AdminSection title="Notifications" detail="Low-stock email delivery and notification history are not wired yet." />} />
-          <Route path="products/new" element={<AdminSection title="Add product" detail="Product creation form and API are not wired yet." />} />
+          <Route path="products/new" element={<AddProductPage />} />
         </Route>
       </Route>
 
