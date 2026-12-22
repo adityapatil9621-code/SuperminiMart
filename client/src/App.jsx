@@ -6,7 +6,7 @@ import {
   Navigate,
   useNavigate,
 } from "react-router-dom";
-
+import OrderDetailsPage from "./pages/OrderDetailsPage";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import CategorySection from "./components/CategorySection";
@@ -157,6 +157,7 @@ function AppRoutes() {
         <Route path="/addresses" element={<AddressesPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
       </Route>
 
       <Route

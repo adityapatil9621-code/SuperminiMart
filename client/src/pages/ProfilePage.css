@@ -760,3 +760,21 @@
     font-size: 17px;
   }
 }
+.profile-order-payment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-order-details-link {
+  color: #347044;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.profile-order-details-link:hover {
+  text-decoration: underline;
+}
