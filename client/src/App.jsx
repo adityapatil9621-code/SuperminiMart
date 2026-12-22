@@ -19,7 +19,7 @@ import AdminUploadPage from "./pages/AdminUploadPage";
 import ProfilePage from "./pages/ProfilePage";
 import AddressesPage from "./pages/AddressesPage";
 import CartPage from "./pages/CartPage";
-
+import CheckoutPage from "./pages/CheckoutPage";
 import { useAuthStore } from "./store/authStore";
 import api from "./lib/api";
 
@@ -156,6 +156,7 @@ function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/addresses" element={<AddressesPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
       </Route>
 
       <Route

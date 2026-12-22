@@ -1,6 +1,7 @@
 import {
   createCheckoutOrder,
   getCustomerOrder,
+    getCustomerOrders,
 } from "./checkout.service.js";
 
 function handleError(error, res, next) {
@@ -49,5 +50,19 @@ export async function getOrder(req, res, next) {
     });
   } catch (error) {
     handleError(error, res, next);
+  }
+}
+
+export async function listCustomerOrders(req, res, next) {
+  try {
+    const orders = await getCustomerOrders(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      orders,
+    });
+  } catch (error) {
+    next(error);
   }
 }

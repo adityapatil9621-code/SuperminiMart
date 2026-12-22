@@ -329,3 +329,17 @@ export async function getCustomerOrder(userId, orderId) {
 
   return order;
 }
+
+export async function getCustomerOrders(userId) {
+  return prisma.order.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      items: true,
+      payment: true,
+      statusHistory: {
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+}
