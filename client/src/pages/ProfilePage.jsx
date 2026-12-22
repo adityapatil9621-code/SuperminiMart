@@ -1,9 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+
 import api from "../lib/api";
 import { useAuthStore } from "../store/authStore";
 import "./ProfilePage.css";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -392,10 +393,14 @@ export default function ProfilePage() {
                       </div>
 
                       <div className="profile-order-payment">
-                        Payment status:{" "}
+                        <span>Payment status: 
                         <strong>
                           {formatStatus(order.paymentStatus)}
-                        </strong>
+                        </strong> </span>
+
+                        <Link to={`/orders/${order.id}`} className="profile-order-details-link">
+                          View Details →
+                        </Link>
                       </div>
                     </article>
                   ))}
