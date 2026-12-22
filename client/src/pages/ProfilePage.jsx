@@ -7,6 +7,7 @@ import "./ProfilePage.css";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
+
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const logout = useAuthStore((state) => state.logout);
@@ -17,10 +18,35 @@ export default function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState("");
+
   useEffect(() => {
     setName(user?.name || "");
     setEmail(user?.email || "");
   }, [user]);
+
+  useEffect(() => {
+    async function loadOrders() {
+      try {
+        setOrdersLoading(true);
+        setOrdersError("");
+
+        const response = await api.get("/checkout/orders");
+        setOrders(response.data.orders ?? []);
+      } catch (err) {
+        setOrdersError(
+          err.response?.data?.message ||
+            "Unable to load your orders. Please try again."
+        );
+      } finally {
+        setOrdersLoading(false);
+      }
+    }
+
+    loadOrders();
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -40,7 +66,7 @@ export default function ProfilePage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to update your profile. Please try again."
+          "Unable to update your profile. Please try again."
       );
     } finally {
       setSaving(false);
@@ -50,6 +76,32 @@ export default function ProfilePage() {
   async function handleLogout() {
     await logout();
     navigate("/login", { replace: true });
+  }
+
+  function scrollToOrders() {
+    document.getElementById("my-orders")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
+  function formatPrice(amountPaise) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2,
+    }).format((amountPaise || 0) / 100);
+  }
+
+  function formatDate(date) {
+    return new Date(date).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  function formatStatus(status) {
+    return (status || "PENDING").replaceAll("_", " ");
   }
 
   const initials = (user?.name || user?.phone || "U")
@@ -64,8 +116,11 @@ export default function ProfilePage() {
           <div>
             <p className="profile-eyebrow">MY ACCOUNT</p>
             <h1>My Profile</h1>
-            <p>Manage your personal information and account details.</p>
+            <p>
+              Manage your personal information, orders and account details.
+            </p>
           </div>
+
           <button
             className="profile-back-button"
             onClick={() => navigate("/")}
@@ -78,6 +133,7 @@ export default function ProfilePage() {
         <div className="profile-layout">
           <aside className="profile-sidebar">
             <div className="profile-avatar">{initials}</div>
+
             <h2>{user?.name || "Welcome!"}</h2>
             <p>{user?.phone}</p>
 
@@ -91,23 +147,35 @@ export default function ProfilePage() {
             <button
               className="profile-nav-item active"
               type="button"
-              onClick={() => navigate("/addresses")}
-
+              onClick={() =>
+                document.getElementById("personal-information")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                })
+              }
             >
               <span>👤</span>
               Personal information
             </button>
 
-
             <button
-               className="profile-nav-item"
-               type="button"
-               onClick={() => navigate("/addresses")}
+              className="profile-nav-item"
+              type="button"
+              onClick={() => navigate("/addresses")}
             >
-               <span>📍</span>
-               Manage addresses
+              <span>📍</span>
+              Manage addresses
             </button>
 
+            <button
+              className="profile-nav-item"
+              type="button"
+              onClick={scrollToOrders}
+            >
+              <span>📦</span>
+              My Orders
+              <span className="profile-order-count">{orders.length}</span>
+            </button>
 
             <button
               className="profile-nav-item"
@@ -128,25 +196,23 @@ export default function ProfilePage() {
           </aside>
 
           <section className="profile-content">
-            <div className="profile-card">
+            {/* Personal information */}
+            <div className="profile-card" id="personal-information">
               <div className="profile-card-heading">
                 <div>
                   <h2>Personal information</h2>
                   <p>Update the details associated with your account.</p>
                 </div>
+
                 <span className="profile-edit-label">EDIT PROFILE</span>
               </div>
 
               {message && (
-                <div className="profile-message success">
-                  {message}
-                </div>
+                <div className="profile-message success">{message}</div>
               )}
 
               {error && (
-                <div className="profile-message error">
-                  {error}
-                </div>
+                <div className="profile-message error">{error}</div>
               )}
 
               <form onSubmit={handleSubmit}>
@@ -182,7 +248,6 @@ export default function ProfilePage() {
                     <input
                       id="profile-phone"
                       type="text"
-                      
                       value={user?.phone || ""}
                       readOnly
                     />
@@ -212,8 +277,10 @@ export default function ProfilePage() {
               </form>
             </div>
 
+            {/* Account security */}
             <div className="profile-info-card">
               <div className="profile-info-icon">🔒</div>
+
               <div>
                 <h3>Your account security</h3>
                 <p>
@@ -222,6 +289,118 @@ export default function ProfilePage() {
                   change your authentication credentials.
                 </p>
               </div>
+            </div>
+
+            {/* My Orders */}
+            <div className="profile-card profile-orders-card" id="my-orders">
+              <div className="profile-card-heading">
+                <div>
+                  <h2>My Orders</h2>
+                  <p>View your previous purchases and order status.</p>
+                </div>
+
+                <span className="profile-edit-label">
+                  {orders.length} ORDERS
+                </span>
+              </div>
+
+              {ordersLoading ? (
+                <div className="profile-orders-message">
+                  Loading your orders...
+                </div>
+              ) : ordersError ? (
+                <div className="profile-message error">
+                  {ordersError}
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="profile-retry-button"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : orders.length === 0 ? (
+                <div className="profile-orders-empty">
+                  <div className="profile-orders-empty-icon">📦</div>
+                  <h3>No orders yet</h3>
+                  <p>
+                    Your placed orders will appear here.
+                    Start shopping to place your first order.
+                  </p>
+
+                  <button
+                    type="button"
+                    className="profile-save-button"
+                    onClick={() => navigate("/")}
+                  >
+                    Start shopping
+                  </button>
+                </div>
+              ) : (
+                <div className="profile-orders-list">
+                  {orders.map((order) => (
+                    <article
+                      className="profile-order-item"
+                      key={order.id}
+                    >
+                      <div className="profile-order-top">
+                        <div>
+                          <strong>{order.orderNumber}</strong>
+                          <span>{formatDate(order.createdAt)}</span>
+                        </div>
+
+                        <span
+                          className={`profile-order-status status-${(
+                            order.status || "pending"
+                          ).toLowerCase()}`}
+                        >
+                          {formatStatus(order.status)}
+                        </span>
+                      </div>
+
+                      <div className="profile-order-products">
+                        {order.items?.map((item) => (
+                          <div key={item.id}>
+                            <span>
+                              {item.productName} ({item.variantName}) ×{" "}
+                              {item.quantity}
+                            </span>
+
+                            <strong>
+                              {formatPrice(item.totalPaise)}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="profile-order-bottom">
+                        <div>
+                          <span>
+                            {order.fulfillmentType === "PICKUP"
+                              ? "Store pickup"
+                              : "Home delivery"}
+                          </span>
+
+                          <span>
+                            {order.paymentMethod === "COD"
+                              ? "Cash on Delivery"
+                              : "UPI"}
+                          </span>
+                        </div>
+
+                        <strong>{formatPrice(order.totalPaise)}</strong>
+                      </div>
+
+                      <div className="profile-order-payment">
+                        Payment status:{" "}
+                        <strong>
+                          {formatStatus(order.paymentStatus)}
+                        </strong>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         </div>
