@@ -17,6 +17,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import uploadRoutes from "./modules/uploads/upload.routes.js";
 import addressRoutes from "./modules/addresses/address.routes.js";
 import cartRoutes from "./modules/cart/cart.routes.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
 const app = express();
 
 // Security
@@ -111,6 +112,7 @@ app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/checkout", checkoutRoutes);
 // Uploads
 app.use("/api/v1/uploads", uploadRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 // Unknown routes — must remain last
 app.use((req, res) => {
