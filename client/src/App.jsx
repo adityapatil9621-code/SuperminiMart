@@ -15,7 +15,12 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import LoginPage from "./pages/LoginPage";
-import AdminUploadPage from "./pages/AdminUploadPage";
+import AdminLayout from "./admin/Adminlayout";
+import DashboardPage from "./admin/pages/DashboardPage";
+import ProductsPage from "./admin/pages/ProductsPage";
+import OrdersPage from "./admin/pages/OrdersPage";
+import AddProductPage from "./admin/pages/AddProductPage";
+import InventoryPage from "./admin/pages/InventoryPage";
 import ProfilePage from "./pages/ProfilePage";
 import AddressesPage from "./pages/AddressesPage";
 import CartPage from "./pages/CartPage";
@@ -163,13 +168,24 @@ function AppRoutes() {
       <Route
         element={<ProtectedRoute allowedRoles={["ADMIN"]} />}
       >
-        <Route path="/admin" element={<AdminUploadPage />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="inventory" element={<InventoryPage />} />
+          <Route path="import" element={<AdminSection title="Bulk product import" detail="Excel upload, validation preview and import processing are not wired yet." />} />
+          <Route path="promotions" element={<AdminSection title="Promotions" detail="Promotion rules, schedules and coupons are the next implementation stage." />} />
+          <Route path="notifications" element={<AdminSection title="Notifications" detail="Low-stock email delivery and notification history are not wired yet." />} />
+          <Route path="products/new" element={<AddProductPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
+
+function AdminSection({ title, detail }) { return <div className="admin-page-heading"><div><span className="admin-eyebrow">ADMIN WORKSPACE</span><h1>{title}</h1><p>{detail}</p></div></div>; }
 
 function GuestRoute() {
   const user = useAuthStore((state) => state.user);

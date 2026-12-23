@@ -1,0 +1,13 @@
+import {Router} from "express";
+import {requireAuth,requireAdmin} from "../auth/auth.middleware.js";
+import {overview,products,orders,createProduct,toggleProduct,inventory,updateStock} from "./admin.controller.js";
+const router=Router();
+router.use(requireAuth,requireAdmin);
+router.get("/overview",overview);
+router.get("/products",products);
+router.get("/orders",orders);
+router.post("/products",createProduct);
+router.patch("/products/:productId/status",toggleProduct);
+router.get("/inventory",inventory);
+router.patch("/inventory/:variantId",updateStock);
+export default router;
