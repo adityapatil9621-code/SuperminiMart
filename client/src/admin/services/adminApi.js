@@ -6,3 +6,16 @@ export const createAdminProduct=async(payload)=>(await api.post("/admin/products
 export const setAdminProductStatus=async(id,isActive)=>(await api.patch(`/admin/products/${id}/status`,{isActive})).data;
 export const getAdminInventory=async()=>(await api.get("/admin/inventory")).data.data;
 export const updateAdminStock=async(id,payload)=>(await api.patch(`/admin/inventory/${id}`,payload)).data;
+export async function previewBulkProducts(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return api.post("/admin/products/bulk/preview", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+}
+export async function commitBulkProducts(token) {
+  return api.post("/admin/products/bulk/commit", { token });
+}

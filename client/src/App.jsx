@@ -13,7 +13,7 @@ import CategorySection from "./components/CategorySection";
 import ProductSection from "./components/ProductSection";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
-
+import ImportProductsPage from "./admin/pages/ImportProductsPage";
 import LoginPage from "./pages/LoginPage";
 import AdminLayout from "./admin/Adminlayout";
 import DashboardPage from "./admin/pages/DashboardPage";
@@ -173,10 +173,11 @@ function AppRoutes() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="inventory" element={<InventoryPage />} />
-          <Route path="import" element={<AdminSection title="Bulk product import" detail="Excel upload, validation preview and import processing are not wired yet." />} />
+          
           <Route path="promotions" element={<AdminSection title="Promotions" detail="Promotion rules, schedules and coupons are the next implementation stage." />} />
           <Route path="notifications" element={<AdminSection title="Notifications" detail="Low-stock email delivery and notification history are not wired yet." />} />
           <Route path="products/new" element={<AddProductPage />} />
+          <Route path="import" element={<ImportProductsPage />} />
         </Route>
       </Route>
 
