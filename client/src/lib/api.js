@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const api = axios.create({
@@ -5,9 +6,7 @@ const api = axios.create({
     import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1",
   withCredentials: true,
   timeout: 15000,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
-
+export const getAdminProduct = async (id) =>
+  (await api.get(`/admin/products/${id}`)).data.data;
 export default api;

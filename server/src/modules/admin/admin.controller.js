@@ -1,4 +1,4 @@
-import {getOverview,listAdminProducts,listAdminOrders,createAdminProduct,setProductActive,getInventory,adjustInventory} from "./admin.service.js";
+import {getOverview,listAdminProducts,listAdminOrders,createAdminProduct,setProductActive,getInventory,getAdminProductById,adjustInventory} from "./admin.service.js";
 export async function overview(req,res,next){try{return res.json({success:true,data:await getOverview()})}catch(error){return next(error)}}
 export async function products(req,res,next){try{return res.json({success:true,data:await listAdminProducts(String(req.query.search||"").trim().slice(0,100))})}catch(error){return next(error)}}
 export async function orders(req,res,next){try{return res.json({success:true,data:await listAdminOrders()})}catch(error){return next(error)}}
@@ -7,3 +7,15 @@ export async function createProduct(req,res,next){try{const data=req.body;const 
 export async function toggleProduct(req,res,next){try{const isActive=req.body?.isActive;if(typeof isActive!=="boolean")return res.status(400).json({success:false,message:"isActive must be true or false."});return res.json({success:true,data:await setProductActive(req.params.productId,isActive)})}catch(error){return next(error)}}
 export async function inventory(req,res,next){try{return res.json({success:true,data:await getInventory()})}catch(error){return next(error)}}
 export async function updateStock(req,res,next){try{const stock=Number(req.body?.stockOnHand);if(!Number.isInteger(stock)||stock<0)return res.status(400).json({success:false,message:"Stock must be a non-negative whole number."});return res.json({success:true,data:await adjustInventory(req.params.variantId,stock,String(req.body?.note||"").slice(0,200))})}catch(error){return next(error)}}
+export async function productById(req, res, next) {
+  try {
+    const product = await getAdminProductById(req.params.productId);
+
+    return res.json({
+      success: true,
+      data: product,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}

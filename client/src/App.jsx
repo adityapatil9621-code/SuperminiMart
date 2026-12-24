@@ -27,6 +27,7 @@ import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import { useAuthStore } from "./store/authStore";
 import api from "./lib/api";
+import ProductImagesPage from "./admin/pages/ProductImagesPage";
 
 function HomePage() {
   const [cartItems, setCartItems] = useState([]);
@@ -173,7 +174,7 @@ function AppRoutes() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="inventory" element={<InventoryPage />} />
-          
+          <Route path="products/:productId/images"element={<ProductImagesPage />}/>
           <Route path="promotions" element={<AdminSection title="Promotions" detail="Promotion rules, schedules and coupons are the next implementation stage." />} />
           <Route path="notifications" element={<AdminSection title="Notifications" detail="Low-stock email delivery and notification history are not wired yet." />} />
           <Route path="products/new" element={<AddProductPage />} />

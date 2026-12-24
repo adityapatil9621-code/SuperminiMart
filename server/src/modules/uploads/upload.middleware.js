@@ -1,4 +1,3 @@
-
 import multer from "multer";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -12,9 +11,9 @@ const upload = multer({
 
   limits: {
     fileSize: 5 * 1024 * 1024,
-    files: 1,
+    files: 6,
     fields: 5,
-    parts: 6,
+    parts: 11,
   },
 
   fileFilter(req, file, callback) {
@@ -22,6 +21,7 @@ const upload = multer({
       const error = new Error(
         "Only JPEG, PNG and WebP images are allowed."
       );
+
       error.status = 400;
       return callback(error);
     }
@@ -30,17 +30,30 @@ const upload = multer({
   },
 });
 
-const multerUpload = upload.single("image");
+// Supports both the existing single-image field and the new multi-image field.
+const multerUpload = upload.fields([
+  { name: "image", maxCount: 1 },
+  { name: "images", maxCount: 6 },
+]);
 
 export function uploadProductImage(req, res, next) {
   multerUpload(req, res, (error) => {
-    if (!error) return next();
+    if (!error) {
+      return next();
+    }
 
     if (error instanceof multer.MulterError) {
       if (error.code === "LIMIT_FILE_SIZE") {
         return res.status(413).json({
           success: false,
-          message: "Image must not exceed 5 MB.",
+          message: "Each image must not exceed 5 MB.",
+        });
+      }
+
+      if (error.code === "LIMIT_FILE_COUNT") {
+        return res.status(400).json({
+          success: false,
+          message: "You can upload a maximum of 6 images.",
         });
       }
 

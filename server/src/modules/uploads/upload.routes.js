@@ -12,8 +12,9 @@ import {
 
 import {
   uploadProductImageController,
+  deleteProductImageController,
+  reorderProductImagesController,
 } from "./upload.controller.js";
-
 const router = Router();
 
 function validateProductId(req, res, next) {
@@ -37,5 +38,46 @@ router.post(
   uploadProductImage,
   uploadProductImageController
 );
+router.delete(
+  "/products/:productId/images/:imageId",
+  requireAuth,
+  requireAdmin,
+  validateProductId,
+  (req, res, next) => {
+    const result = z.string().uuid().safeParse(req.params.imageId);
 
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid image ID.",
+      });
+    }
+
+    next();
+  },
+  deleteProductImageController
+);
+
+router.patch(
+  "/products/:productId/images/reorder",
+  requireAuth,
+  requireAdmin,
+  validateProductId,
+  (req, res, next) => {
+    const result = z.object({
+      imageIds: z.array(z.string().uuid()).min(1).max(6),
+    }).safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid image order.",
+        errors: result.error.issues,
+      });
+    }
+
+    next();
+  },
+  reorderProductImagesController
+);
 export default router;

@@ -246,6 +246,63 @@ export async function listAdminProducts(search = "") {
     },
   });
 }
+export async function getAdminProductById(productId) {
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      brand: true,
+      description: true,
+      isActive: true,
+
+      category: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+
+      images: {
+        orderBy: [
+          { sortOrder: "asc" },
+          { createdAt: "asc" },
+        ],
+        select: {
+          id: true,
+          imageUrl: true,
+          publicId: true,
+          altText: true,
+          sortOrder: true,
+          createdAt: true,
+        },
+      },
+
+      variants: {
+        select: {
+          id: true,
+          name: true,
+          sku: true,
+          unit: true,
+          mrpPaise: true,
+          pricePaise: true,
+          stockOnHand: true,
+          reservedQty: true,
+          isActive: true,
+        },
+      },
+    },
+  });
+
+  if (!product) {
+    const error = new Error("Product not found.");
+    error.status = 404;
+    throw error;
+  }
+
+  return product;
+}
 
 export async function listAdminOrders() {
   return prisma.order.findMany({
