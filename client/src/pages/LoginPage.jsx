@@ -1,9 +1,11 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 import api from "../lib/api";
 import { useAuthStore } from "../store/authStore";
+import "./WhatsAppConsent.css";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -12,9 +14,14 @@ export default function LoginPage() {
   const [phone, setPhone] = useState("+91");
   const [otp, setOtp] = useState("");
   const [otpRequested, setOtpRequested] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentSaving, setConsentSaving] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   function normalizePhone(value) {
     return value.replace(/[\s-]/g, "");
@@ -22,6 +29,7 @@ export default function LoginPage() {
 
   async function sendOtp(event) {
     event.preventDefault();
+
     setError("");
     setMessage("");
 
@@ -41,12 +49,14 @@ export default function LoginPage() {
 
       setPhone(normalizedPhone);
       setOtpRequested(true);
+
       setMessage(
         "OTP generated successfully. Check the backend terminal for your development OTP."
       );
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to request OTP. Please try again."
+        err.response?.data?.message ||
+          "Unable to request OTP. Please try again."
       );
     } finally {
       setLoading(false);
@@ -55,6 +65,7 @@ export default function LoginPage() {
 
   async function verifyOtp(event) {
     event.preventDefault();
+
     setError("");
     setMessage("");
 
@@ -71,18 +82,70 @@ export default function LoginPage() {
         otp,
       });
 
-      setUser(response.data.user);
+      const authenticatedUser = response.data.user;
 
-      navigate(
-        response.data.user.role === "ADMIN" ? "/admin" : "/",
-        { replace: true }
-      );
+      setUser(authenticatedUser);
+
+      // Admin accounts should not receive customer consent prompts.
+      if (authenticatedUser.role === "ADMIN") {
+        navigate("/admin", { replace: true });
+        return;
+      }
+
+      // Check whether the customer has already answered
+      // the initial WhatsApp consent prompt.
+      try {
+        const preference = await api.get(
+          "/notifications/whatsapp-preference"
+        );
+
+        const promptedAt =
+          preference.data?.data?.whatsappConsentPromptedAt;
+
+        if (!promptedAt) {
+          setConsentOpen(true);
+          return;
+        }
+      } catch (preferenceError) {
+        console.error(
+          "Unable to load WhatsApp preference:",
+          preferenceError
+        );
+
+        // Do not prevent the customer from logging in
+        // if the preference service is unavailable.
+      }
+
+      navigate("/", { replace: true });
     } catch (err) {
       setError(
-        err.response?.data?.message || "OTP verification failed. Try again."
+        err.response?.data?.message ||
+          "OTP verification failed. Try again."
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleWhatsAppConsent(enabled) {
+    setConsentSaving(true);
+    setConsentError("");
+
+    try {
+      await api.put("/notifications/whatsapp-preference", {
+        enabled,
+      });
+
+      setConsentOpen(false);
+
+      navigate("/", { replace: true });
+    } catch (err) {
+      setConsentError(
+        err.response?.data?.message ||
+          "Unable to save your preference. Please try again."
+      );
+    } finally {
+      setConsentSaving(false);
     }
   }
 
@@ -105,7 +168,9 @@ export default function LoginPage() {
           <ShieldCheck size={28} />
         </div>
 
-        <h1>{otpRequested ? "Verify your number" : "Welcome back"}</h1>
+        <h1>
+          {otpRequested ? "Verify your number" : "Welcome back"}
+        </h1>
 
         <p className="auth-description">
           {otpRequested
@@ -127,7 +192,11 @@ export default function LoginPage() {
               required
             />
 
-            <button className="auth-submit" disabled={loading}>
+            <button
+              className="auth-submit"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? "Sending OTP..." : "Send OTP"}
             </button>
           </form>
@@ -151,6 +220,7 @@ export default function LoginPage() {
 
             <button
               className="auth-submit"
+              type="submit"
               disabled={loading || otp.length !== 6}
             >
               {loading ? "Verifying..." : "Verify and continue"}
@@ -162,7 +232,8 @@ export default function LoginPage() {
               onClick={changePhone}
               disabled={loading}
             >
-              <ArrowLeft size={15} /> Change phone number
+              <ArrowLeft size={15} />
+              Change phone number
             </button>
           </form>
         )}
@@ -174,6 +245,90 @@ export default function LoginPage() {
           Your phone number is verified securely using our OTP authentication.
         </p>
       </section>
+
+      {/* First-login WhatsApp consent dialog */}
+      {consentOpen && (
+        <div className="whatsapp-consent-overlay">
+          <section
+            className="whatsapp-consent-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="whatsapp-consent-title"
+          >
+            <div className="whatsapp-consent-icon">
+              <span>WA</span>
+            </div>
+
+            <p className="whatsapp-consent-eyebrow">
+              SUPER MINI MART
+            </p>
+
+            <h2 id="whatsapp-consent-title">
+              Stay updated on WhatsApp
+            </h2>
+
+            <p className="whatsapp-consent-description">
+              Receive important updates about your grocery orders
+              directly on your WhatsApp number.
+            </p>
+
+            <div className="whatsapp-consent-benefits">
+              <div>
+                <span>✓</span>
+                Order confirmation
+              </div>
+
+              <div>
+                <span>✓</span>
+                Order preparation updates
+              </div>
+
+              <div>
+                <span>✓</span>
+                Delivery and pickup notifications
+              </div>
+
+              <div>
+                <span>✓</span>
+                Order cancellation updates
+              </div>
+            </div>
+
+            <p className="whatsapp-consent-legal">
+              By allowing, you agree to receive transactional
+              WhatsApp notifications from Super Mini Mart on your
+              verified phone number. You can withdraw consent later.
+              You can continue shopping if you decline.
+            </p>
+
+            {consentError && (
+              <p className="whatsapp-consent-error" role="alert">
+                {consentError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="whatsapp-consent-allow"
+              onClick={() => handleWhatsAppConsent(true)}
+              disabled={consentSaving}
+            >
+              {consentSaving
+                ? "Saving..."
+                : "Allow WhatsApp updates"}
+            </button>
+
+            <button
+              type="button"
+              className="whatsapp-consent-decline"
+              onClick={() => handleWhatsAppConsent(false)}
+              disabled={consentSaving}
+            >
+              {consentSaving ? "Saving..." : "Not now"}
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

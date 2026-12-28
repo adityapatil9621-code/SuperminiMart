@@ -1,0 +1,147 @@
+
+.whatsapp-consent-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.whatsapp-consent-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  animation: whatsappModalIn 0.25s ease-out;
+}
+
+.whatsapp-consent-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.whatsapp-consent-eyebrow {
+  margin: 0 0 8px;
+  color: #16a34a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.whatsapp-consent-modal h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.whatsapp-consent-description {
+  margin: 12px 0 22px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.whatsapp-consent-benefits {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #f8fafc;
+  text-align: left;
+}
+
+.whatsapp-consent-benefits div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.whatsapp-consent-benefits span {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.whatsapp-consent-legal {
+  margin: 18px 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.whatsapp-consent-allow,
+.whatsapp-consent-decline {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.whatsapp-consent-allow {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.whatsapp-consent-allow:hover {
+  background: #15803d;
+}
+
+.whatsapp-consent-decline {
+  margin-top: 8px;
+  background: transparent;
+  color: #64748b;
+}
+
+.whatsapp-consent-allow:disabled,
+.whatsapp-consent-decline:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.whatsapp-consent-error {
+  margin: 0 0 12px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+@keyframes whatsappModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .whatsapp-consent-modal {
+    padding: 24px 20px;
+  }
+
+  .whatsapp-consent-modal h2 {
+    font-size: 22px;
+  }
+}
