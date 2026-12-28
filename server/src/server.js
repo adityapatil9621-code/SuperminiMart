@@ -15,6 +15,10 @@ import {
   disconnectRedis,
 } from "./config/redis.js";
 
+import {
+  startNotificationWorker,
+  stopNotificationWorker,
+} from "./modules/notifications/notification.worker.js";
 const server = http.createServer(app);
 
 let shuttingDown = false;
@@ -24,6 +28,7 @@ async function startServer() {
     // Connect dependencies before accepting API requests.
     await connectDatabase();
     await connectRedis();
+    startNotificationWorker();
 
     server.listen(env.PORT, () => {
       logger.info(`Super Mini Mart API running on port ${env.PORT}`);
@@ -49,12 +54,12 @@ async function shutdown(signal) {
   shuttingDown = true;
 
   logger.info(`${signal}: graceful shutdown started`);
-
+  
   const forceExit = setTimeout(() => {
     logger.error("Graceful shutdown timed out");
     process.exit(1);
   }, 15000);
-
+  stopNotificationWorker(),
   forceExit.unref();
 
   if (server.listening) {
@@ -72,6 +77,7 @@ async function shutdown(signal) {
     });
   } else {
     await Promise.allSettled([
+      stopNotificationWorker(),
       disconnectDatabase(),
       disconnectRedis(),
     ]);

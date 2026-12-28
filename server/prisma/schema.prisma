@@ -71,16 +71,17 @@ enum OutboxStatus {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  firebaseUid  String?       @unique
-  phone        String        @unique
-  name         String?
-  email        String?
-  role         UserRole      @default(CUSTOMER)
-  isActive     Boolean       @default(true)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  authSessions AuthSession[]
+  id                String             @id @default(uuid()) @db.Uuid
+  firebaseUid       String?            @unique
+  phone             String             @unique
+  name              String?
+  email             String?
+  role              UserRole           @default(CUSTOMER)
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  authSessions      AuthSession[]
+  pushSubscriptions PushSubscription[]
 
   addresses Address[]
   cart      Cart?
@@ -371,4 +372,19 @@ model StoreSetting {
   openingTime       String?
   closingTime       String?
   updatedAt         DateTime @updatedAt
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

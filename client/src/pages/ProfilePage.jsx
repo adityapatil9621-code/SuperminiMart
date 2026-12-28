@@ -5,7 +5,11 @@ import api from "../lib/api";
 import { useAuthStore } from "../store/authStore";
 import "./ProfilePage.css";
 import { Link, useNavigate } from "react-router-dom";
-
+import {
+  getPushSupport,
+  enablePushNotifications,
+  disablePushNotifications,
+} from "../lib/pushNotifications";
 export default function ProfilePage() {
   const navigate = useNavigate();
 
@@ -22,6 +26,13 @@ export default function ProfilePage() {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [ordersError, setOrdersError] = useState("");
+
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushLoading, setPushLoading] = useState(true);
+  const [pushSaving, setPushSaving] = useState(false);
+  const [pushMessage, setPushMessage] = useState("");
+  const [pushError, setPushError] = useState("");
 
   useEffect(() => {
     setName(user?.name || "");
@@ -49,6 +60,32 @@ export default function ProfilePage() {
     loadOrders();
   }, []);
 
+  useEffect(() => {
+    async function checkPushStatus() {
+      try {
+        const supported = await getPushSupport();
+        setPushSupported(supported);
+
+        if (!supported) return;
+
+        const registration =
+          await navigator.serviceWorker.getRegistration("/");
+
+        const subscription =
+          await registration?.pushManager.getSubscription();
+
+        setPushEnabled(Boolean(subscription));
+      } catch (err) {
+        console.error("Unable to check push notification status:", err);
+        setPushError("Unable to check notification settings.");
+      } finally {
+        setPushLoading(false);
+      }
+    }
+
+    checkPushStatus();
+  }, []);
+
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
@@ -71,6 +108,54 @@ export default function ProfilePage() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleEnablePush() {
+    setPushMessage("");
+    setPushError("");
+
+    try {
+      setPushSaving(true);
+
+      await enablePushNotifications();
+
+      setPushEnabled(true);
+      setPushMessage("Push notifications have been enabled successfully.");
+    } catch (err) {
+      console.error("Enable push notifications failed:", err);
+
+      setPushError(
+        err.response?.data?.message ||
+          err.message ||
+           "Unable to enable notifications. Please try again."
+      );
+    } finally {
+      setPushSaving(false);
+    }
+  }
+
+  async function handleDisablePush() {
+    setPushMessage("");
+    setPushError("");
+
+    try {
+      setPushSaving(true);
+
+      await disablePushNotifications();
+
+      setPushEnabled(false);
+      setPushMessage("Push notifications have been disabled.");
+    } catch (err) {
+      console.error("Disable push notifications failed:", err);
+
+      setPushError(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to disable notifications. Please try again."
+      );
+    } finally {
+      setPushSaving(false);
     }
   }
 
@@ -291,6 +376,79 @@ export default function ProfilePage() {
                 </p>
               </div>
             </div>
+            {/* Push notification settings */}
+            <div className="profile-card profile-notifications-card">
+              <div className="profile-card-heading">
+                <div>
+                  <h2>Notifications</h2>
+                  <p>Receive updates about your grocery orders.</p>
+                </div>
+
+                <span className="profile-edit-label">PUSH ALERTS</span>
+              </div>
+
+              {pushMessage && (
+                <div className="profile-message success">
+                  {pushMessage}
+                </div>
+              )}
+
+              {pushError && (
+                <div className="profile-message error">
+                  {pushError}
+                </div>
+              )}
+
+              {pushLoading ? (
+                <div className="profile-notification-status">
+                  Checking notification support...
+                </div>
+              ) : !pushSupported ? (
+                <div className="profile-notification-status">
+                  Push notifications are not supported by this browser.
+                </div>
+              ) : (
+                <div className="profile-notification-content">
+                  <div className="profile-notification-info">
+                    <div className="profile-notification-icon">🔔</div>
+
+                    <div>
+                      <h3>
+                        {pushEnabled
+                        ? "Notifications enabled"
+                        : "Notifications disabled"}
+                      </h3>
+
+                      <p>
+                        {pushEnabled
+                          ? "You can receive order status updates on this device."
+                          : "Enable notifications to receive order updates on this device."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {pushEnabled ? (
+                    <button
+                      type="button"
+                      className="profile-notification-disable"
+                      onClick={handleDisablePush}
+                      disabled={pushSaving}
+                    >
+                      {pushSaving ? "Disabling..." : "Disable notifications"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="profile-save-button"
+                      onClick={handleEnablePush}
+                      disabled={pushSaving}
+                    >
+                      {pushSaving ? "Enabling..." : "Enable notifications"}
+                    </button>
+                  )}
+                </div>
+              )}
+              </div>
 
             {/* My Orders */}
             <div className="profile-card profile-orders-card" id="my-orders">

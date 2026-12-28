@@ -20,6 +20,7 @@ import {
   createProduct,
   toggleProduct,
   inventory,
+  updateOrderStatus,
   updateStock,
 } from "./admin.controller.js";
 
@@ -60,7 +61,18 @@ function validateProductId(req, res, next) {
 
   next();
 }
+function validateOrderId(req, res, next) {
+  const result = z.string().uuid().safeParse(req.params.orderId);
 
+  if (!result.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
+
+  next();
+}
 router.get("/overview", overview);
 
 router.get("/products", products);
@@ -95,5 +107,9 @@ router.patch(
 router.get("/inventory", inventory);
 
 router.patch("/inventory/:variantId", updateStock);
-
+router.patch(
+  "/orders/:orderId/status",
+  validateOrderId,
+  updateOrderStatus
+);
 export default router;

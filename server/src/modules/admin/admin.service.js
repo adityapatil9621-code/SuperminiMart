@@ -514,3 +514,276 @@ export async function getInventory() {
     availableQty: v.stockOnHand - v.reservedQty,
   }));
 }
+
+
+const ALLOWED_ORDER_TRANSITIONS = {
+  PENDING: ["CONFIRMED", "CANCELLED"],
+  CONFIRMED: ["PREPARING", "CANCELLED"],
+  PREPARING: [
+    "OUT_FOR_DELIVERY",
+    "READY_FOR_PICKUP",
+    "CANCELLED",
+  ],
+  OUT_FOR_DELIVERY: ["DELIVERED"],
+  READY_FOR_PICKUP: ["PICKED_UP"],
+  DELIVERED: [],
+  PICKED_UP: [],
+  CANCELLED: [],
+};
+
+export async function updateAdminOrderStatus(
+  orderId,
+  nextStatus,
+  note = "",
+  paymentCollected = false
+) {
+  const validStatuses = Object.keys(ALLOWED_ORDER_TRANSITIONS);
+
+  if (!validStatuses.includes(nextStatus)) {
+    const error = new Error("Invalid order status.");
+    error.status = 400;
+    throw error;
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: true,
+          reservations: true,
+          payment: true,
+        },
+      });
+
+      if (!order) {
+        const error = new Error("Order not found.");
+        error.status = 404;
+        throw error;
+      }
+
+      if (
+        !ALLOWED_ORDER_TRANSITIONS[order.status].includes(
+          nextStatus
+        )
+      ) {
+        const error = new Error(
+          `Cannot change order from ${order.status} to ${nextStatus}.`
+        );
+        error.status = 409;
+        throw error;
+      }
+
+      // Validate fulfilment-specific status transitions.
+      if (
+        nextStatus === "OUT_FOR_DELIVERY" ||
+        nextStatus === "DELIVERED"
+      ) {
+        if (order.fulfillmentType !== "DELIVERY") {
+          const error = new Error(
+            "This status is only valid for delivery orders."
+          );
+          error.status = 409;
+          throw error;
+        }
+      }
+
+      if (
+        nextStatus === "READY_FOR_PICKUP" ||
+        nextStatus === "PICKED_UP"
+      ) {
+        if (order.fulfillmentType !== "PICKUP") {
+          const error = new Error(
+            "This status is only valid for pickup orders."
+          );
+          error.status = 409;
+          throw error;
+        }
+      }
+
+      // UPI orders cannot proceed until payment is confirmed.
+      if (
+        order.paymentMethod === "UPI" &&
+        order.paymentStatus !== "PAID" &&
+        nextStatus !== "CANCELLED"
+      ) {
+        const error = new Error(
+          "UPI payment must be successful before processing this order."
+        );
+        error.status = 409;
+        throw error;
+      }
+
+      // Paid orders cannot be cancelled until a refund workflow exists.
+      if (
+        nextStatus === "CANCELLED" &&
+        order.paymentStatus !== "PENDING"
+      ) {
+        const error = new Error(
+          "This order cannot be cancelled because its payment is not pending. Process a refund first."
+        );
+        error.status = 409;
+        throw error;
+      }
+
+      const isFulfilled = [
+        "DELIVERED",
+        "PICKED_UP",
+      ].includes(nextStatus);
+
+      // COD collection must be explicitly confirmed by the admin.
+      if (
+        isFulfilled &&
+        order.paymentMethod === "COD" &&
+        order.paymentStatus !== "PAID"
+      ) {
+        if (paymentCollected !== true) {
+          const error = new Error(
+            "Confirm that cash was collected before completing this order."
+          );
+          error.status = 409;
+          throw error;
+        }
+
+        await tx.payment.update({
+          where: { orderId },
+          data: { status: "PAID" },
+        });
+      }
+
+      // Cancel: release any active inventory reservations.
+      if (nextStatus === "CANCELLED") {
+        const activeReservations = order.reservations.filter(
+          (reservation) => reservation.status === "ACTIVE"
+        );
+
+        for (const reservation of activeReservations) {
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: reservation.variantId,
+              reservedQty: { gte: reservation.quantity },
+            },
+            data: {
+              reservedQty: {
+                decrement: reservation.quantity,
+              },
+            },
+          });
+
+          if (updated.count !== 1) {
+            throw new Error(
+              "Could not safely release reserved inventory."
+            );
+          }
+
+          await tx.inventoryReservation.update({
+            where: { id: reservation.id },
+            data: { status: "RELEASED" },
+          });
+        }
+      }
+
+      // Fulfilment: consume reserved stock exactly once.
+      if (isFulfilled) {
+        for (const item of order.items) {
+          const reservation = order.reservations.find(
+            (entry) =>
+              entry.variantId === item.variantId &&
+              entry.status === "ACTIVE"
+          );
+
+          if (
+            !reservation ||
+            reservation.quantity !== item.quantity
+          ) {
+            throw new Error(
+              `Active inventory reservation is missing for ${item.productName}.`
+            );
+          }
+
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: item.variantId,
+              stockOnHand: { gte: item.quantity },
+              reservedQty: { gte: item.quantity },
+            },
+            data: {
+              stockOnHand: { decrement: item.quantity },
+              reservedQty: { decrement: item.quantity },
+            },
+          });
+
+          if (updated.count !== 1) {
+            throw new Error(
+              `Could not safely consume stock for ${item.productName}.`
+            );
+          }
+
+          await tx.inventoryMovement.create({
+            data: {
+              variantId: item.variantId,
+              reason: "SALE",
+              quantity: -item.quantity,
+              referenceId: order.id,
+              note: `Order ${order.orderNumber} fulfilled.`,
+            },
+          });
+
+          await tx.inventoryReservation.update({
+            where: { id: reservation.id },
+            data: { status: "CONSUMED" },
+          });
+        }
+      }
+
+      const updatedOrder = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: nextStatus,
+          ...(isFulfilled &&
+          order.paymentMethod === "COD"
+            ? { paymentStatus: "PAID" }
+            : {}),
+        },
+      });
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId,
+          status: nextStatus,
+          note: note.trim() || null,
+        },
+      });
+
+      // Persist the event for future asynchronous notifications.
+      await tx.outboxEvent.create({
+        data: {
+          eventType: "ORDER_STATUS_CHANGED",
+          aggregateId: orderId,
+          payload: {
+            orderId,
+            orderNumber: order.orderNumber,
+            previousStatus: order.status,
+            newStatus: nextStatus,
+          },
+        },
+      });
+
+      return tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: true,
+          payment: true,
+          statusHistory: {
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      });
+    },
+    {
+      isolationLevel: "Serializable",
+      maxWait: 5000,
+      timeout: 15000,
+    }
+  );
+}

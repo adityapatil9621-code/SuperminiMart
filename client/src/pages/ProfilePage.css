@@ -778,3 +778,88 @@
 .profile-order-details-link:hover {
   text-decoration: underline;
 }
+
+/* =====================================
+   PUSH NOTIFICATION SETTINGS
+===================================== */
+
+.profile-notifications-card {
+  scroll-margin-top: 25px;
+}
+
+.profile-notification-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.profile-notification-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.profile-notification-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0f5eb;
+  font-size: 22px;
+}
+
+.profile-notification-info h3 {
+  margin: 2px 0 7px;
+  color: #34483a;
+  font-size: 14px;
+}
+
+.profile-notification-info p {
+  margin: 0;
+  color: #858d83;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.profile-notification-status {
+  color: #788078;
+  font-size: 13px;
+}
+
+.profile-notification-disable {
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid #e8c9c6;
+  border-radius: 9px;
+  background: #fffafa;
+  color: #a43e38;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-notification-disable:hover {
+  background: #fff0ef;
+}
+
+.profile-notification-disable:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 520px) {
+  .profile-notification-content {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .profile-notification-content button {
+    width: 100%;
+  }
+}

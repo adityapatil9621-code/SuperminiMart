@@ -1,51 +1,31 @@
 
-import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Upload, Trash2, Star, ChevronLeft, ChevronRight } from "lucide-react";
-import api from "../../lib/api";
-import { getAdminProducts } from "../services/adminApi";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus, Search, Image, Package } from "lucide-react";
 
-const MAX_IMAGES = 6;
+import {
+  getAdminProducts,
+  setAdminProductStatus,
+} from "../services/adminApi";
 
-export default function ProductImagesPage() {
-  const { productId } = useParams();
-  const inputRef = useRef(null);
-
-  const [product, setProduct] = useState(null);
-  const [images, setImages] = useState([]);
-  const [selectedFiles, setSelectedFiles] = useState([]);
-  const [previews, setPreviews] = useState([]);
+export default function ProductsPage() {
+  const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  const [busyImage, setBusyImage] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [busyId, setBusyId] = useState("");
 
-  async function loadProduct() {
+  async function loadProducts() {
     setLoading(true);
     setError("");
 
     try {
       const response = await getAdminProducts();
-      const found = (response.data || []).find(
-        (item) => item.id === productId
-      );
-
-      if (!found) {
-        throw new Error("Product not found. Check the product list and try again.");
-      }
-
-      setProduct(found);
-      setImages(
-        [...(found.images || [])].sort(
-          (a, b) => a.sortOrder - b.sortOrder
-        )
-      );
+      setProducts(response.data || []);
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        err.message ||
-        "Could not load product images."
+        "Could not load products."
       );
     } finally {
       setLoading(false);
@@ -53,153 +33,45 @@ export default function ProductImagesPage() {
   }
 
   useEffect(() => {
-    loadProduct();
-  }, [productId]);
+    loadProducts();
+  }, []);
 
-  useEffect(() => {
-    const urls = selectedFiles.map((file) =>
-      URL.createObjectURL(file)
-    );
-
-    setPreviews(urls);
-
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [selectedFiles]);
-
-  function chooseFiles(event) {
-    const files = Array.from(event.target.files || []);
+  async function toggleStatus(product) {
+    setBusyId(product.id);
     setError("");
-    setMessage("");
-
-    const remaining = MAX_IMAGES - images.length;
-
-    if (files.length > remaining) {
-      setError(`You can add only ${remaining} more image(s).`);
-      event.target.value = "";
-      return;
-    }
-
-    const invalid = files.find(
-      (file) =>
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024
-    );
-
-    if (invalid) {
-      setError("Use JPEG, PNG or WebP images, maximum 5 MB each.");
-      event.target.value = "";
-      return;
-    }
-
-    setSelectedFiles(files);
-  }
-
-  async function uploadImages() {
-    if (!selectedFiles.length) return;
-
-    setUploading(true);
-    setError("");
-    setMessage("");
 
     try {
-      const formData = new FormData();
-
-      selectedFiles.forEach((file) => {
-        formData.append("images", file);
-      });
-
-      await api.post(
-        `/uploads/products/${productId}/images`,
-        formData
+      await setAdminProductStatus(
+        product.id,
+        !product.isActive
       );
 
-      setSelectedFiles([]);
-      if (inputRef.current) inputRef.current.value = "";
-
-      await loadProduct();
-      setMessage("Product images uploaded successfully.");
+      await loadProducts();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Image upload failed."
+        err.response?.data?.message ||
+        "Could not update product status."
       );
     } finally {
-      setUploading(false);
+      setBusyId("");
     }
   }
 
-  async function deleteImage(imageId) {
-    const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this image?"
+  const filteredProducts = products.filter((product) => {
+    const query = search.trim().toLowerCase();
+
+    return (
+      product.name?.toLowerCase().includes(query) ||
+      product.brand?.toLowerCase().includes(query) ||
+      product.slug?.toLowerCase().includes(query) ||
+      product.category?.name?.toLowerCase().includes(query)
     );
-
-    if (!confirmed) return;
-
-    setBusyImage(imageId);
-    setError("");
-    setMessage("");
-
-    try {
-      await api.delete(
-        `/uploads/products/${productId}/images/${imageId}`
-      );
-
-      await loadProduct();
-      setMessage("Image deleted successfully.");
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not delete image."
-      );
-    } finally {
-      setBusyImage("");
-    }
-  }
-
-  async function moveImage(index, direction) {
-    const targetIndex = index + direction;
-
-    if (targetIndex < 0 || targetIndex >= images.length) return;
-
-    const reordered = [...images];
-    [reordered[index], reordered[targetIndex]] = [
-      reordered[targetIndex],
-      reordered[index],
-    ];
-
-    setImages(reordered);
-    setError("");
-    setMessage("");
-
-    try {
-      await api.patch(
-        `/uploads/products/${productId}/images/reorder`,
-        { imageIds: reordered.map((image) => image.id) }
-      );
-
-      setMessage("Image order updated.");
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not reorder images."
-      );
-      await loadProduct();
-    }
-  }
+  });
 
   if (loading) {
-    return <div className="admin-loading">Loading product images…</div>;
-  }
-
-  if (!product) {
     return (
-      <div className="admin-page-heading">
-        <div>
-          <h1>Product images</h1>
-          <p className="admin-error">{error || "Product not found."}</p>
-          <Link to="/admin/products" className="admin-button secondary">
-            Back to products
-          </Link>
-        </div>
+      <div className="admin-loading">
+        Loading products...
       </div>
     );
   }
@@ -208,185 +80,169 @@ export default function ProductImagesPage() {
     <div>
       <div className="admin-page-heading">
         <div>
-          <Link
-            to="/admin/products"
-            className="admin-muted"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              marginBottom: 12,
-              textDecoration: "none",
-            }}
-          >
-            <ArrowLeft size={15} /> Back to products
-          </Link>
-
-          <span className="admin-eyebrow">PRODUCT CATALOGUE</span>
-          <h1>Manage images</h1>
-          <p>{product.name} · {images.length}/{MAX_IMAGES} images</p>
+          <span className="admin-eyebrow">
+            PRODUCT CATALOGUE
+          </span>
+          <h1>Products</h1>
+          <p>Manage your store products and images.</p>
         </div>
+
+        <Link
+          to="/admin/products/new"
+          className="admin-button"
+        >
+          <Plus size={17} />
+          Add product
+        </Link>
       </div>
 
-      {error && <p className="admin-error">{error}</p>}
-      {message && <p className="admin-success">{message}</p>}
-
-      <section className="admin-panel-card" style={{ padding: 20, marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Upload images</h3>
-        <p className="admin-muted">
-          JPEG, PNG or WebP. Maximum 5 MB per image.
+      {error && (
+        <p className="admin-error" role="alert">
+          {error}
         </p>
+      )}
 
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          onChange={chooseFiles}
-          disabled={images.length >= MAX_IMAGES || uploading}
-        />
+      <div className="admin-panel-card">
+        <div className="admin-search">
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="Search products..."
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+          />
+        </div>
 
-        {previews.length > 0 && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill,minmax(120px,1fr))",
-              gap: 12,
-              marginTop: 16,
-            }}
-          >
-            {previews.map((src, index) => (
-              <div key={src}>
-                <img
-                  src={src}
-                  alt={`Preview ${index + 1}`}
-                  style={{
-                    width: "100%",
-                    height: 120,
-                    objectFit: "cover",
-                    borderRadius: 9,
-                  }}
-                />
-                <small>{selectedFiles[index]?.name}</small>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <button
-          className="admin-button"
-          style={{ marginTop: 16 }}
-          onClick={uploadImages}
-          disabled={!selectedFiles.length || uploading}
-        >
-          <Upload size={16} />
-          {uploading ? "Uploading…" : `Upload ${selectedFiles.length || ""} image(s)`}
-        </button>
-      </section>
-
-      <section className="admin-panel-card" style={{ padding: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Product gallery</h3>
-        <p className="admin-muted">
-          The first image is the primary product image displayed in the catalogue.
-          Use the arrows to change the order.
-        </p>
-
-        {images.length === 0 ? (
-          <p className="admin-empty">No images uploaded for this product.</p>
+        {filteredProducts.length === 0 ? (
+          <p className="admin-empty">
+            No products found.
+          </p>
         ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))",
-              gap: 16,
-            }}
-          >
-            {images.map((image, index) => (
-              <article
-                key={image.id}
-                style={{
-                  border: "1px solid #e4eae5",
-                  borderRadius: 12,
-                  padding: 10,
-                  minWidth: 0,
-                }}
-              >
-                <img
-                  src={image.imageUrl}
-                  alt={image.altText || product.name}
-                  style={{
-                    width: "100%",
-                    height: 160,
-                    objectFit: "cover",
-                    borderRadius: 8,
-                  }}
-                />
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Variants</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
 
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
-                    marginTop: 10,
-                  }}
-                >
-                  {index === 0 ? (
-                    <span className="admin-pill">
-                      <Star size={12} /> Primary
-                    </span>
-                  ) : (
-                    <span className="admin-muted">Image {index + 1}</span>
-                  )}
+              <tbody>
+                {filteredProducts.map((product) => {
+                  const variants = product.variants || [];
 
-                  <button
-                    className="admin-button secondary"
-                    style={{ padding: "6px 8px" }}
-                    onClick={() => deleteImage(image.id)}
-                    disabled={busyImage === image.id}
-                    title="Delete image"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
+                  const totalStock = variants.reduce(
+                    (sum, variant) =>
+                      sum + variant.stockOnHand,
+                    0
+                  );
 
-                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                  <button
-                    className="admin-button secondary"
-                    style={{ flex: 1, justifyContent: "center" }}
-                    disabled={index === 0}
-                    onClick={() => moveImage(index, -1)}
-                    title="Move left"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
+                  const lowestPrice = variants.length
+                    ? Math.min(
+                        ...variants.map(
+                          (variant) => variant.pricePaise
+                        )
+                      )
+                    : null;
 
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                       <Link
-                         className="admin-button secondary"
-                         to={`/admin/products/${p.id}/images`}
+                  return (
+                    <tr key={product.id}>
+                      <td>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                          }}
                         >
-                         Manage images
-                       </Link>
+                          {product.images?.[0]?.imageUrl ? (
+                            <img
+                              src={product.images[0].imageUrl}
+                              alt={product.name}
+                              style={{
+                                width: 46,
+                                height: 46,
+                                objectFit: "cover",
+                                borderRadius: 8,
+                              }}
+                            />
+                          ) : (
+                            <Package size={30} />
+                          )}
 
-                       <td>
-                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}> 
-                            <Link className="admin-button secondary" to={`/admin/products/${p.id}/images`}>
-                                 Manage images
-                            
-                            </Link>
-                            <button className="admin-button secondary" disabled={changing === p.id} onClick={() => toggle(p)}>
-                              {changing === p.id ? "Saving…" : p.isActive ? "Disable" : "Enable"}
-                            </button>
+                          <strong>{product.name}</strong>
                         </div>
-                       </td>
-                   </div>
-                </div>
-              </article>
-            ))}
+                      </td>
+
+                      <td>
+                        {product.category?.name || "—"}
+                      </td>
+
+                      <td>{variants.length}</td>
+
+                      <td>
+                        {lowestPrice === null
+                          ? "—"
+                          : `₹${(lowestPrice / 100).toFixed(0)}`}
+                      </td>
+
+                      <td>{totalStock}</td>
+
+                      <td>
+                        <span className="admin-pill">
+                          {product.isActive
+                            ? "Active"
+                            : "Inactive"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: 8,
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Link
+                            to={`/admin/products/${product.id}/images`}
+                            className="admin-button secondary"
+                          >
+                            <Image size={15} />
+                            Manage images
+                          </Link>
+
+                          <button
+                            type="button"
+                            className="admin-button secondary"
+                            disabled={busyId === product.id}
+                            onClick={() =>
+                              toggleStatus(product)
+                            }
+                          >
+                            {busyId === product.id
+                              ? "Updating..."
+                              : product.isActive
+                                ? "Disable"
+                                : "Enable"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
-      </section>
+      </div>
     </div>
   );
 }

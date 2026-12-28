@@ -6,6 +6,7 @@ import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
+import notificationRoutes from "./modules/notifications/notification.routes.js";
 import categoryRoutes from "./modules/categories/category.routes.js";
 import productRoutes from "./modules/products/product.routes.js";
 import { prisma } from "./config/database.js";
@@ -110,6 +111,9 @@ app.use("/api/v1/cart", cartRoutes);
 // Products
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/checkout", checkoutRoutes);
+
+// Notifications
+app.use("/api/v1/notifications", notificationRoutes);
 // Uploads
 app.use("/api/v1/uploads", uploadRoutes);
 app.use("/api/v1/admin", adminRoutes);

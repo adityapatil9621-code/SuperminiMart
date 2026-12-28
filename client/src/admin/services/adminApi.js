@@ -34,3 +34,5 @@ export async function previewBulkProducts(file) {
 export async function commitBulkProducts(token) {
   return api.post("/admin/products/bulk/commit", { token });
 }
+export const updateAdminOrderStatus = async (id, payload) =>
+  (await api.patch(`/admin/orders/${id}/status`, payload)).data.data;

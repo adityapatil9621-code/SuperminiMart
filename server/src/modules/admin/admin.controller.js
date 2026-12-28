@@ -1,4 +1,4 @@
-import {getOverview,listAdminProducts,listAdminOrders,createAdminProduct,setProductActive,getInventory,getAdminProductById,adjustInventory} from "./admin.service.js";
+import {getOverview,listAdminProducts,listAdminOrders,createAdminProduct,setProductActive,getInventory,getAdminProductById,updateAdminOrderStatus,adjustInventory} from "./admin.service.js";
 export async function overview(req,res,next){try{return res.json({success:true,data:await getOverview()})}catch(error){return next(error)}}
 export async function products(req,res,next){try{return res.json({success:true,data:await listAdminProducts(String(req.query.search||"").trim().slice(0,100))})}catch(error){return next(error)}}
 export async function orders(req,res,next){try{return res.json({success:true,data:await listAdminOrders()})}catch(error){return next(error)}}
@@ -16,6 +16,41 @@ export async function productById(req, res, next) {
       data: product,
     });
   } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateOrderStatus(req, res, next) {
+  try {
+    const { status, note, paymentCollected } = req.body ?? {};
+
+    if (
+      typeof status !== "string" ||
+      (note !== undefined &&
+        (typeof note !== "string" || note.length > 300)) ||
+      (paymentCollected !== undefined &&
+        typeof paymentCollected !== "boolean")
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status update request.",
+      });
+    }
+
+    const order = await updateAdminOrderStatus(
+      req.params.orderId,
+      status,
+      note || "",
+      paymentCollected === true
+    );
+
+    return res.json({
+      success: true,
+      message: "Order status updated successfully.",
+      data: order,
+    });
+  } catch (error) {
+    console.error("UPDATE ORDER STATUS ERROR:", error);
     return next(error);
   }
 }
