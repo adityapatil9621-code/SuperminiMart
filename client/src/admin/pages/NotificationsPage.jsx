@@ -175,16 +175,18 @@ export default function NotificationsPage() {
     return () => clearTimeout(timer);
   }, [loadDashboard]);
 
-  const counts = summary?.counts || summary?.statusCounts || summary || {};
-
-  const total = getCount(counts, ["totalMessages", "total", "all"]);
-  const sent = getCount(counts, ["sent", "SENT"]);
+  const counts = summary?.statuses || {};
+  const total = getCount(summary, ["totalMessages"]);
+  const outboundTotal = getCount(summary, ["outboundMessages"]);
+  const sent =
+    getCount(counts, ["accepted", "ACCEPTED"]) +
+    getCount(counts, ["sent", "SENT"]);
   const delivered = getCount(counts, ["delivered", "DELIVERED"]);
   const read = getCount(counts, ["read", "READ"]);
   const failed = getCount(counts, ["failed", "FAILED"]);
 
-  const deliveryRate = total > 0
-    ? Math.round((delivered / total) * 100)
+  const deliveryRate = outboundTotal > 0
+    ? Math.round((delivered / outboundTotal) * 100)
     : 0;
 
   const statusDistribution = useMemo(() => {
@@ -198,10 +200,10 @@ export default function NotificationsPage() {
     return statuses.map((item) => ({
       ...item,
       percentage: total > 0
-        ? Math.min(100, (item.value / total) * 100)
+        ? Math.min(100, (item.value / outboundTotal) * 100)
         : 0,
     }));
-  }, [sent, delivered, read, failed, total]);
+  }, [sent, delivered, read, failed, outboundTotal]);
 
   return (
     <main className="smm-notifications-page">
@@ -337,8 +339,8 @@ export default function NotificationsPage() {
             </div>
 
             <div className="smm-delivery-total">
-              <strong>{loading ? "—" : total}</strong>
-              <span>Total messages</span>
+              <strong>{loading ? "—" : outboundTotal}</strong>
+              <span>Outbound messages</span>
             </div>
           </div>
 
@@ -385,8 +387,8 @@ export default function NotificationsPage() {
               <Webhook size={21} />
             </div>
             <div>
-              <strong>{events.length}</strong>
-              <span>Events in current response</span>
+              <strong>{summary?.webhookEvents?.total ?? events.length}</strong>
+              <span>Total webhook events recorded</span>
             </div>
           </div>
 
