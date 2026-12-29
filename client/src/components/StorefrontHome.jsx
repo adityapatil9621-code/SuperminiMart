@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -45,7 +45,12 @@ function availableStock(variant) {
 }
 
 function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
-  const variant = product.variants?.find((item) => item.isActive);
+  const variants = product.variants || [];
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    variants[0]?.id || ""
+  );
+  const variant =
+    variants.find((item) => item.id === selectedVariantId) || variants[0];
   const image = product.images?.[0]?.imageUrl;
 
   const cartItem = cartItems.find(
@@ -94,9 +99,24 @@ function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
 
         <h3>{product.name}</h3>
 
-        <p className="bm-product-unit">
-          {variant?.name || variant?.unit || "Everyday essential"}
-        </p>
+        {variants.length > 1 ? (
+          <select
+            className="bm-product-variant-select"
+            value={variant?.id || ""}
+            onChange={(event) => setSelectedVariantId(event.target.value)}
+            aria-label={`Choose size for ${product.name}`}
+          >
+            {variants.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name || item.unit}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="bm-product-unit">
+            {variant?.name || variant?.unit || "Everyday essential"}
+          </p>
+        )}
 
         <div className="bm-product-buy-row">
           <div className="bm-product-prices">
@@ -161,68 +181,113 @@ export default function StorefrontHome({
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+
+  const selectedCategorySlug =
+    categories.find((category) => category.id === selectedCategory)?.slug || "";
 
   useEffect(() => {
     let active = true;
 
-    async function loadStore() {
+    async function loadCategories() {
+      try {
+        const response = await api.get("/categories");
+        if (active) setCategories(extractList(response));
+      } catch (error) {
+        if (!active) return;
+        console.error("Category loading failed:", error);
+        setLoadError(
+          error.response?.data?.message ||
+            "Couldn't load grocery categories."
+        );
+      }
+    }
+
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
       setLoading(true);
       setLoadError("");
 
       try {
-        const [categoryResponse, productResponse] =
-          await Promise.all([
-            api.get("/categories"),
-            api.get("/products", {
-              params: { page: 1, limit: 40 },
-            }),
-          ]);
+        const response = await api.get("/products", {
+          params: {
+            page: 1,
+            limit: 24,
+            search: search.trim() || undefined,
+            category: selectedCategorySlug || undefined,
+            sort: "newest",
+          },
+          signal: controller.signal,
+        });
 
-        if (!active) return;
-
-        setCategories(extractList(categoryResponse));
-        setProducts(extractList(productResponse));
+        setProducts(extractList(response));
+        setPage(1);
+        setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
       } catch (error) {
-        if (!active) return;
-
+        if (controller.signal.aborted) return;
         console.error("Store loading failed:", error);
         setLoadError(
           error.response?.data?.message ||
             "Couldn't load products. Please try again."
         );
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    }
-
-    loadStore();
+    }, search.trim() ? 250 : 0);
 
     return () => {
-      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, []);
+  }, [search, selectedCategorySlug]);
 
-  const filteredProducts = useMemo(() => {
-    const term = search.trim().toLowerCase();
+  async function loadMoreProducts() {
+    if (loadingMore || loading || !hasNextPage) return;
 
-    return products.filter((product) => {
-      const matchesSearch =
-        !term ||
-        product.name?.toLowerCase().includes(term) ||
-        product.brand?.toLowerCase().includes(term) ||
-        product.category?.name?.toLowerCase().includes(term);
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    setLoadError("");
 
-      const matchesCategory =
-        !selectedCategory ||
-        product.categoryId === selectedCategory ||
-        product.category?.id === selectedCategory;
+    try {
+      const response = await api.get("/products", {
+        params: {
+          page: nextPage,
+          limit: 24,
+          search: search.trim() || undefined,
+          category: selectedCategorySlug || undefined,
+          sort: "newest",
+        },
+      });
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, search, selectedCategory]);
+      setProducts((current) => [
+        ...current,
+        ...extractList(response),
+      ]);
+      setPage(nextPage);
+      setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
+    } catch (error) {
+      setLoadError(
+        error.response?.data?.message ||
+          "Couldn't load more products. Please try again."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  const filteredProducts = products;
 
   const featuredProducts = filteredProducts.filter(
     (product) => product.isFeatured
@@ -558,6 +623,20 @@ export default function StorefrontHome({
                   onUpdateQuantity={onUpdateQuantity}
                 />
               ))}
+            </div>
+          )}
+
+          {!loading && hasNextPage && (
+            <div className="bm-load-more-wrap">
+              <button
+                type="button"
+                className="bm-load-more"
+                onClick={loadMoreProducts}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "LOADING MORE..." : "LOAD MORE PRODUCTS"}
+                <ArrowRight size={16} />
+              </button>
             </div>
           )}
 
