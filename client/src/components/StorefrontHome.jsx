@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -188,6 +188,7 @@ export default function StorefrontHome({
   const [hasNextPage, setHasNextPage] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const productRequestVersion = useRef(0);
 
   const selectedCategorySlug =
     categories.find((category) => category.id === selectedCategory)?.slug || "";
@@ -217,7 +218,9 @@ export default function StorefrontHome({
 
   useEffect(() => {
     const controller = new AbortController();
+    const requestVersion = ++productRequestVersion.current;
     const timer = window.setTimeout(async () => {
+      setLoadingMore(false);
       setLoading(true);
       setLoadError("");
 
@@ -233,6 +236,7 @@ export default function StorefrontHome({
           signal: controller.signal,
         });
 
+        if (requestVersion !== productRequestVersion.current) return;
         setProducts(extractList(response));
         setPage(1);
         setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
@@ -244,7 +248,12 @@ export default function StorefrontHome({
             "Couldn't load products. Please try again."
         );
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (
+          !controller.signal.aborted &&
+          requestVersion === productRequestVersion.current
+        ) {
+          setLoading(false);
+        }
       }
     }, search.trim() ? 250 : 0);
 
@@ -258,6 +267,7 @@ export default function StorefrontHome({
     if (loadingMore || loading || !hasNextPage) return;
 
     const nextPage = page + 1;
+    const requestVersion = productRequestVersion.current;
     setLoadingMore(true);
     setLoadError("");
 
@@ -272,6 +282,7 @@ export default function StorefrontHome({
         },
       });
 
+      if (requestVersion !== productRequestVersion.current) return;
       setProducts((current) => [
         ...current,
         ...extractList(response),
