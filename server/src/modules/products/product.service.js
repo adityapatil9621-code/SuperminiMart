@@ -41,6 +41,8 @@ const productSelect = {
       unit: true,
       mrpPaise: true,
       pricePaise: true,
+      stockOnHand: true,
+      reservedQty: true,
     },
   },
 };
