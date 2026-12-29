@@ -199,7 +199,7 @@ export default function NotificationsPage() {
 
     return statuses.map((item) => ({
       ...item,
-      percentage: total > 0
+      percentage: outboundTotal > 0
         ? Math.min(100, (item.value / outboundTotal) * 100)
         : 0,
     }));
@@ -366,7 +366,7 @@ export default function NotificationsPage() {
 
           <p className="smm-insight-note">
             Delivery rate is calculated using delivered messages divided by
-            total recorded messages.
+            outbound messages.
           </p>
         </article>
 
