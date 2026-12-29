@@ -185,8 +185,9 @@ export default function NotificationsPage() {
   const read = getCount(counts, ["read", "READ"]);
   const failed = getCount(counts, ["failed", "FAILED"]);
 
+  // READ is a later state than DELIVERED, so both count toward delivery rate.
   const deliveryRate = outboundTotal > 0
-    ? Math.round((delivered / outboundTotal) * 100)
+    ? Math.round(((delivered + read) / outboundTotal) * 100)
     : 0;
 
   const statusDistribution = useMemo(() => {
