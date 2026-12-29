@@ -755,7 +755,7 @@ export async function updateAdminOrderStatus(
         },
       });
 
-      // Persist the event for future asynchronous notifications.
+      // Persist the push event for asynchronous notifications.
       await tx.outboxEvent.create({
         data: {
           eventType: "ORDER_STATUS_CHANGED",
@@ -768,6 +768,30 @@ export async function updateAdminOrderStatus(
           },
         },
       });
+
+      // Queue a separate WhatsApp event for statuses with an approved template.
+      // The worker checks customer opt-in and WhatsApp enablement before sending.
+      if ([
+        "CONFIRMED",
+        "PREPARING",
+        "OUT_FOR_DELIVERY",
+        "READY_FOR_PICKUP",
+        "DELIVERED",
+        "CANCELLED",
+      ].includes(nextStatus)) {
+        await tx.outboxEvent.create({
+          data: {
+            eventType: "ORDER_STATUS_WHATSAPP",
+            aggregateId: orderId,
+            payload: {
+              orderId,
+              orderNumber: order.orderNumber,
+              previousStatus: order.status,
+              newStatus: nextStatus,
+            },
+          },
+        });
+      }
 
       return tx.order.findUnique({
         where: { id: orderId },
