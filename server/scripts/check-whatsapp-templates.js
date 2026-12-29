@@ -59,7 +59,7 @@ try {
 
     const bodyText = body?.text || "";
     const numberedVariables = [
-      ...bodyText.matchAll(/\\{\\{(\\d+)\\}\\}/g),
+      ...bodyText.matchAll(/\{\{(\d+)\}\}/g),
     ].map((match) => Number(match[1]));
 
     return {
@@ -77,7 +77,7 @@ try {
 
   console.log(JSON.stringify(templates, null, 2));
   console.log(
-    `\\nLoaded ${templates.length} WhatsApp templates from Meta.`
+    `\nLoaded ${templates.length} WhatsApp templates from Meta.`
   );
 } catch (error) {
   console.error("Could not reach Meta Graph API:", error.message);
