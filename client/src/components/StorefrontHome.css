@@ -1218,3 +1218,58 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Operational storefront controls */
+.bm-product-variant-select {
+  width: 100%;
+  min-height: 34px;
+  margin: 7px 0 3px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  outline-offset: 2px;
+}
+
+.bm-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0 8px;
+}
+
+.bm-load-more {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--navy);
+  background: transparent;
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.bm-load-more:hover:not(:disabled) {
+  background: var(--navy);
+  color: #fff;
+}
+
+.bm-load-more:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.bm-add-button:disabled,
+.bm-quantity button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
