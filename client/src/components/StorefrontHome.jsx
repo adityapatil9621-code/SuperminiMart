@@ -45,9 +45,10 @@ function availableStock(variant) {
 
 function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
   const variants = product.variants || [];
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    variants[0]?.id || ""
-  );
+  const [selectedVariantId, setSelectedVariantId] = useState(() => {
+    const firstAvailable = variants.find((item) => availableStock(item) > 0);
+    return (firstAvailable || variants[0])?.id || "";
+  });
   const variant =
     variants.find((item) => item.id === selectedVariantId) || variants[0];
   const image = product.images?.[0]?.imageUrl;
