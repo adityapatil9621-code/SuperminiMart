@@ -34,10 +34,34 @@ export default function ProfilePage() {
   const [pushMessage, setPushMessage] = useState("");
   const [pushError, setPushError] = useState("");
 
+  const [whatsappEnabled, setWhatsappEnabled] = useState(false);
+  const [whatsappLoading, setWhatsappLoading] = useState(true);
+  const [whatsappSaving, setWhatsappSaving] = useState(false);
+  const [whatsappMessage, setWhatsappMessage] = useState("");
+  const [whatsappError, setWhatsappError] = useState("");
+
   useEffect(() => {
     setName(user?.name || "");
     setEmail(user?.email || "");
   }, [user]);
+
+  useEffect(() => {
+    async function loadWhatsAppPreference() {
+      try {
+        const response = await api.get("/notifications/whatsapp-preference");
+        setWhatsappEnabled(Boolean(response.data?.data?.whatsappOptIn));
+      } catch (err) {
+        setWhatsappError(
+          err.response?.data?.message ||
+            "Unable to load WhatsApp notification preference."
+        );
+      } finally {
+        setWhatsappLoading(false);
+      }
+    }
+
+    loadWhatsAppPreference();
+  }, []);
 
   useEffect(() => {
     async function loadOrders() {
@@ -156,6 +180,31 @@ export default function ProfilePage() {
       );
     } finally {
       setPushSaving(false);
+    }
+  }
+
+  async function handleWhatsAppPreference(enabled) {
+    setWhatsappMessage("");
+    setWhatsappError("");
+
+    try {
+      setWhatsappSaving(true);
+      const response = await api.put("/notifications/whatsapp-preference", {
+        enabled,
+      });
+      setWhatsappEnabled(Boolean(response.data?.data?.whatsappOptIn));
+      setWhatsappMessage(
+        enabled
+          ? "WhatsApp order updates have been enabled."
+          : "WhatsApp order updates have been disabled."
+      );
+    } catch (err) {
+      setWhatsappError(
+        err.response?.data?.message ||
+          "Unable to update WhatsApp notification preference."
+      );
+    } finally {
+      setWhatsappSaving(false);
     }
   }
 
@@ -449,6 +498,71 @@ export default function ProfilePage() {
                 </div>
               )}
               </div>
+
+            {/* WhatsApp notification preferences */}
+            <div className="profile-card profile-notifications-card">
+              <div className="profile-card-heading">
+                <div>
+                  <h2>WhatsApp order updates</h2>
+                  <p>
+                    Receive order confirmations and delivery status updates on WhatsApp.
+                    You can change this preference at any time.
+                  </p>
+                </div>
+                <span className="profile-edit-label">WHATSAPP</span>
+              </div>
+
+              {whatsappMessage && (
+                <div className="profile-message success">{whatsappMessage}</div>
+              )}
+              {whatsappError && (
+                <div className="profile-message error">{whatsappError}</div>
+              )}
+
+              {whatsappLoading ? (
+                <div className="profile-notification-status">
+                  Loading WhatsApp preference...
+                </div>
+              ) : (
+                <div className="profile-notification-content">
+                  <div className="profile-notification-info">
+                    <div className="profile-notification-icon">WA</div>
+                    <div>
+                      <h3>
+                        {whatsappEnabled
+                          ? "WhatsApp updates enabled"
+                          : "WhatsApp updates disabled"}
+                      </h3>
+                      <p>
+                        {whatsappEnabled
+                          ? "Super Mini Mart can send you transactional order updates."
+                          : "Enable this to receive transactional updates about your orders."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {whatsappEnabled ? (
+                    <button
+                      type="button"
+                      className="profile-notification-disable"
+                      onClick={() => handleWhatsAppPreference(false)}
+                      disabled={whatsappSaving}
+                    >
+                      {whatsappSaving ? "Saving..." : "Disable WhatsApp"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="profile-save-button"
+                      onClick={() => handleWhatsAppPreference(true)}
+                      disabled={whatsappSaving}
+                    >
+                      {whatsappSaving ? "Saving..." : "Enable WhatsApp"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* My Orders */}
             <div className="profile-card profile-orders-card" id="my-orders">
