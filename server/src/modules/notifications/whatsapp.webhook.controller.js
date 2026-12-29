@@ -165,35 +165,21 @@ async function persistEvent(event) {
   );
 
   await prisma.$transaction(async (tx) => {
-    await tx.whatsAppMessage.upsert({
-  where: {
-    waMessageId: result.messageId,
-  },
+    // Store each Meta callback once. The unique eventId makes webhook retries idempotent.
+    await tx.whatsAppWebhookEvent.create({
+      data: {
+        eventId,
+        eventType: event.eventType,
+        phoneNumberId: event.phoneNumberId,
+        senderPhone: event.message.direction === "INBOUND"
+          ? event.message.fromPhone
+          : event.message.toPhone,
+        messageId: event.message.waMessageId,
+        payload: event.eventPayload,
+        processedAt: new Date(),
+      },
+    });
 
-  create: {
-    waMessageId: result.messageId,
-    direction: "OUTBOUND",
-    fromPhone: null,
-    toPhone: result.recipient,
-    messageType: "template",
-    templateName,
-    status: "ACCEPTED",
-    orderId: order.id,
-    payload: {
-      templateName,
-      languageCode: "en_US",
-      providerAccepted: true,
-      orderNumber: order.orderNumber,
-    },
-  },
-
-  update: {
-    // Preserve the status already received from Meta.
-    // Do not overwrite SENT, DELIVERED, READ or FAILED.
-    orderId: order.id,
-    templateName,
-  },
- });
     const existing = await tx.whatsAppMessage.findUnique({
       where: {
         waMessageId: event.message.waMessageId,
