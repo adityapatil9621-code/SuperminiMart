@@ -39,8 +39,7 @@ function extractList(response) {
 function availableStock(variant) {
   return Math.max(
     0,
-    Number(variant?.stockOnHand || 0) -
-      Number(variant?.reservedQty || 0)
+    Number(variant?.availableQty || 0)
   );
 }
 
@@ -120,7 +119,9 @@ function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
 
         <div className="bm-product-buy-row">
           <div className="bm-product-prices">
-            <strong>{money(variant?.pricePaise)}</strong>
+            <strong>
+              {variant ? money(variant.pricePaise) : "Unavailable"}
+            </strong>
             {variant?.mrpPaise > variant?.pricePaise && (
               <del>{money(variant.mrpPaise)}</del>
             )}
