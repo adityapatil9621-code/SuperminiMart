@@ -211,6 +211,25 @@ async function persistEvent(event) {
 
     // Incoming message duplicates must not overwrite existing content.
     if (event.message.direction === "INBOUND") {
+      const command = String(event.message.text || "").trim().toUpperCase();
+
+      // Honor standard opt-out keywords received directly from the customer.
+      if (
+        event.message.fromPhone &&
+        ["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"].includes(command)
+      ) {
+        const sender = event.message.fromPhone.replace(/\D/g, "");
+        const matchingPhones = [sender, `+${sender}`];
+
+        await tx.user.updateMany({
+          where: { phone: { in: matchingPhones } },
+          data: {
+            whatsappOptIn: false,
+            whatsappOptOutAt: new Date(),
+          },
+        });
+      }
+
       return;
     }
 
