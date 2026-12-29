@@ -331,8 +331,9 @@ async function processWhatsAppEvent(event) {
    * complete the outbox event in one database transaction.
    */
   await prisma.$transaction(async (tx) => {
-    await tx.whatsAppMessage.create({
-      data: {
+    await tx.whatsAppMessage.upsert({
+      where: { waMessageId: result.messageId },
+      create: {
         waMessageId: result.messageId,
         direction: "OUTBOUND",
         fromPhone: null,
@@ -347,6 +348,12 @@ async function processWhatsAppEvent(event) {
           providerAccepted: true,
           orderNumber: order.orderNumber,
         },
+      },
+      update: {
+        // A webhook may arrive before this worker persists the API response.
+        // Preserve any SENT, DELIVERED, READ or FAILED status already stored.
+        orderId: order.id,
+        templateName,
       },
     });
 
