@@ -352,6 +352,9 @@ async function processWhatsAppEvent(event) {
       update: {
         // A webhook may arrive before this worker persists the API response.
         // Preserve any SENT, DELIVERED, READ or FAILED status already stored.
+        fromPhone: null,
+        toPhone: result.recipient,
+        messageType: "template",
         orderId: order.id,
         templateName,
       },
