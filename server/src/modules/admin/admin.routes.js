@@ -8,6 +8,11 @@ import {
 } from "./admin-import.controller.js";
 
 import {
+  whatsappSummary,
+  whatsappMessages,
+  whatsappEvents,
+} from "./admin-whatsapp.controller.js";
+import {
   requireAuth,
   requireAdmin,
 } from "../auth/auth.middleware.js";
@@ -48,7 +53,12 @@ const bulkUpload = multer({
 
 // All admin endpoints, including bulk import, require authentication.
 router.use(requireAuth, requireAdmin);
+// WhatsApp notification monitoring — admin only.
+router.get("/whatsapp/summary", whatsappSummary);
 
+router.get("/whatsapp/messages", whatsappMessages);
+
+router.get("/whatsapp/events", whatsappEvents);
 function validateProductId(req, res, next) {
   const result = z.string().uuid().safeParse(req.params.productId);
 

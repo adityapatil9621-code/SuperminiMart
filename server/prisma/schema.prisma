@@ -71,22 +71,22 @@ enum OutboxStatus {
 }
 
 model User {
-  id                String             @id @default(uuid()) @db.Uuid
-  firebaseUid       String?            @unique
-  phone             String             @unique
-  name              String?
-  email             String?
-  role              UserRole           @default(CUSTOMER)
-  isActive          Boolean            @default(true)
+  id          String   @id @default(uuid()) @db.Uuid
+  firebaseUid String?  @unique
+  phone       String   @unique
+  name        String?
+  email       String?
+  role        UserRole @default(CUSTOMER)
+  isActive    Boolean  @default(true)
 
   // WhatsApp notification consent
-  whatsappOptIn     Boolean            @default(false)
-  whatsappOptInAt   DateTime?
-  whatsappOptOutAt  DateTime?
-  whatsappConsentPromptedAt  DateTime?
+  whatsappOptIn             Boolean   @default(false)
+  whatsappOptInAt           DateTime?
+  whatsappOptOutAt          DateTime?
+  whatsappConsentPromptedAt DateTime?
 
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   authSessions      AuthSession[]
   pushSubscriptions PushSubscription[]
@@ -95,6 +95,7 @@ model User {
   cart      Cart?
   orders    Order[]
 }
+
 model AuthSession {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @db.Uuid
@@ -247,12 +248,13 @@ model Order {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  user          User                   @relation(fields: [userId], references: [id])
-  address       Address?               @relation(fields: [addressId], references: [id])
-  items         OrderItem[]
-  reservations  InventoryReservation[]
-  statusHistory OrderStatusHistory[]
-  payment       Payment?
+  user             User                   @relation(fields: [userId], references: [id])
+  address          Address?               @relation(fields: [addressId], references: [id])
+  items            OrderItem[]
+  reservations     InventoryReservation[]
+  statusHistory    OrderStatusHistory[]
+  payment          Payment?
+  whatsAppMessages WhatsAppMessage[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -394,4 +396,55 @@ model PushSubscription {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model WhatsAppWebhookEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  eventId         String    @unique
+  eventType       String
+  phoneNumberId   String?
+  senderPhone     String?
+  messageId       String?
+  payload         Json
+  processedAt     DateTime?
+  processingError String?
+  createdAt       DateTime  @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([senderPhone, createdAt])
+  @@index([processedAt, createdAt])
+}
+
+model WhatsAppMessage {
+  id          String @id @default(uuid()) @db.Uuid
+  waMessageId String @unique
+
+  // Message direction and participants
+  direction String
+  fromPhone String?
+  toPhone   String?
+
+  // Message content
+  messageType  String
+  text         String?
+  templateName String?
+  status       String
+
+  // Order association
+  orderId String? @db.Uuid
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  // Provider metadata
+  messageTimestamp DateTime?
+  failureDetails   Json?
+  payload          Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([fromPhone, createdAt])
+  @@index([toPhone, createdAt])
+  @@index([direction, status, createdAt])
+  @@index([orderId, createdAt])
+  @@index([templateName, createdAt])
 }

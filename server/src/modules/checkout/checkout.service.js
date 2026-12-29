@@ -297,7 +297,22 @@ export async function createCheckoutOrder(userId, input, idempotencyKey) {
         });
       }
 
-      // Clear the cart only after the order and reservations succeed.
+      // Queue WhatsApp confirmation for COD orders.
+      // UPI orders must wait until payment is successfully confirmed.
+      if (paymentMethod === "COD") {
+        await tx.outboxEvent.create({
+          data: {
+            eventType: "ORDER_STATUS_WHATSAPP",
+            aggregateId: order.id,
+            payload: {
+              orderId: order.id,
+              orderNumber: order.orderNumber,
+              previousStatus: null,
+              newStatus: "CONFIRMED",
+           },
+         },
+       });
+     }
       await tx.cartItem.deleteMany({
         where: { cartId: cart.id },
       });

@@ -19,6 +19,7 @@ import uploadRoutes from "./modules/uploads/upload.routes.js";
 import addressRoutes from "./modules/addresses/address.routes.js";
 import cartRoutes from "./modules/cart/cart.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
+import whatsappWebhookRoutes from "./modules/notifications/whatsapp.webhook.routes.js";
 const app = express();
 
 // Security
@@ -47,7 +48,23 @@ app.use(
 );
 
 // Request processing
+// Request processing
 app.use(compression());
+
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: true,
+  })
+);
+
+// WhatsApp webhook must be registered before express.json()
+// so that the raw request body remains available for signature validation.
+app.use(
+  "/api/v1/webhooks/whatsapp",
+  whatsappWebhookRoutes
+);
+
 app.use(express.json({ limit: "1mb" }));
 
 app.use(
@@ -59,14 +76,7 @@ app.use(
 
 app.use(cookieParser());
 
-app.use(
-  pinoHttp({
-    logger,
-    autoLogging: true,
-  })
-);
 app.use("/api/v1", requireSameOrigin);
-
 // Health checks
 app.get("/api/v1/health/live", (req, res) => {
   res.status(200).json({
@@ -117,7 +127,7 @@ app.use("/api/v1/notifications", notificationRoutes);
 // Uploads
 app.use("/api/v1/uploads", uploadRoutes);
 app.use("/api/v1/admin", adminRoutes);
-
+app.use("/api/v1/whatsapp/webhook", whatsappWebhookRoutes);
 // Unknown routes — must remain last
 app.use((req, res) => {
   res.status(404).json({

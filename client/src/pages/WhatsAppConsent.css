@@ -145,3 +145,44 @@
     font-size: 22px;
   }
 }
+.onboarding-field {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.onboarding-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.onboarding-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dce3df;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #172033;
+  font-size: 14px;
+}
+
+.onboarding-field input:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+.onboarding-field + .onboarding-field {
+  margin-top: 14px;
+}
+
+.whatsapp-consent-modal form {
+  margin-top: 20px;
+}
+
+.whatsapp-consent-modal form .whatsapp-consent-allow {
+  margin-top: 22px;
+}

@@ -19,6 +19,16 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // Profile completion
+  const [pendingUser, setPendingUser] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+
+  // WhatsApp consent
   const [consentOpen, setConsentOpen] = useState(false);
   const [consentSaving, setConsentSaving] = useState(false);
   const [consentError, setConsentError] = useState("");
@@ -27,6 +37,7 @@ export default function LoginPage() {
     return value.replace(/[\s-]/g, "");
   }
 
+  // STEP 1: Request OTP
   async function sendOtp(event) {
     event.preventDefault();
 
@@ -63,6 +74,7 @@ export default function LoginPage() {
     }
   }
 
+  // STEP 2: Verify OTP
   async function verifyOtp(event) {
     event.preventDefault();
 
@@ -84,39 +96,30 @@ export default function LoginPage() {
 
       const authenticatedUser = response.data.user;
 
-      setUser(authenticatedUser);
-
-      // Admin accounts should not receive customer consent prompts.
+      // Admin accounts skip customer onboarding.
       if (authenticatedUser.role === "ADMIN") {
+        setUser(authenticatedUser);
         navigate("/admin", { replace: true });
         return;
       }
 
-      // Check whether the customer has already answered
-      // the initial WhatsApp consent prompt.
-      try {
-        const preference = await api.get(
-          "/notifications/whatsapp-preference"
-        );
+      setPendingUser(authenticatedUser);
 
-        const promptedAt =
-          preference.data?.data?.whatsappConsentPromptedAt;
+      // Check whether name and email are already available.
+      if (
+        !authenticatedUser.name?.trim() ||
+        !authenticatedUser.email?.trim()
+      ) {
+        setFullName(authenticatedUser.name || "");
+        setEmail(authenticatedUser.email || "");
 
-        if (!promptedAt) {
-          setConsentOpen(true);
-          return;
-        }
-      } catch (preferenceError) {
-        console.error(
-          "Unable to load WhatsApp preference:",
-          preferenceError
-        );
-
-        // Do not prevent the customer from logging in
-        // if the preference service is unavailable.
+        setProfileOpen(true);
+        return;
       }
 
-      navigate("/", { replace: true });
+      // Existing customers with complete profiles continue.
+      await continueAfterProfile(authenticatedUser);
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -127,6 +130,85 @@ export default function LoginPage() {
     }
   }
 
+  // STEP 3: Check WhatsApp consent
+  async function continueAfterProfile(user) {
+    try {
+      const preference = await api.get(
+        "/notifications/whatsapp-preference"
+      );
+
+      const promptedAt =
+        preference.data?.data?.whatsappConsentPromptedAt;
+
+      if (!promptedAt) {
+        setConsentOpen(true);
+        return;
+      }
+    } catch (err) {
+      console.error(
+        "WhatsApp preference check failed:",
+        err
+      );
+    }
+
+    // Preference check completed or unavailable.
+    setUser(user);
+    setPendingUser(null);
+
+    navigate("/", { replace: true });
+  }
+
+  // STEP 4: Save customer profile
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
+
+    setProfileError("");
+
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      setProfileError(
+        "Name must contain between 2 and 80 characters."
+      );
+      return;
+    }
+
+    if (
+      trimmedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+    ) {
+      setProfileError("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      setProfileSaving(true);
+
+      const response = await api.patch("/auth/me", {
+        name: trimmedName,
+        email: trimmedEmail,
+      });
+
+      const updatedUser = response.data.user;
+
+      setPendingUser(updatedUser);
+      setProfileOpen(false);
+
+      // After profile completion, proceed to WhatsApp consent.
+      await continueAfterProfile(updatedUser);
+
+    } catch (err) {
+      setProfileError(
+        err.response?.data?.message ||
+          "Unable to save your information. Please try again."
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  // STEP 5: Save WhatsApp preference
   async function handleWhatsAppConsent(enabled) {
     setConsentSaving(true);
     setConsentError("");
@@ -136,9 +218,15 @@ export default function LoginPage() {
         enabled,
       });
 
+      if (pendingUser) {
+        setUser(pendingUser);
+      }
+
       setConsentOpen(false);
+      setPendingUser(null);
 
       navigate("/", { replace: true });
+
     } catch (err) {
       setConsentError(
         err.response?.data?.message ||
@@ -158,6 +246,7 @@ export default function LoginPage() {
 
   return (
     <main className="auth-page">
+      {/* LOGIN CARD */}
       <section className="auth-card">
         <a href="/" className="auth-brand">
           <span className="brand-mark">S</span>
@@ -169,7 +258,9 @@ export default function LoginPage() {
         </div>
 
         <h1>
-          {otpRequested ? "Verify your number" : "Welcome back"}
+          {otpRequested
+            ? "Verify your number"
+            : "Welcome back"}
         </h1>
 
         <p className="auth-description">
@@ -180,13 +271,17 @@ export default function LoginPage() {
 
         {!otpRequested ? (
           <form onSubmit={sendOtp}>
-            <label htmlFor="phone">Mobile number</label>
+            <label htmlFor="phone">
+              Mobile number
+            </label>
 
             <input
               id="phone"
               type="tel"
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) =>
+                setPhone(event.target.value)
+              }
               placeholder="+919876543210"
               autoComplete="tel"
               required
@@ -202,7 +297,9 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={verifyOtp}>
-            <label htmlFor="otp">6-digit OTP</label>
+            <label htmlFor="otp">
+              6-digit OTP
+            </label>
 
             <input
               id="otp"
@@ -212,7 +309,9 @@ export default function LoginPage() {
               maxLength={6}
               value={otp}
               onChange={(event) =>
-                setOtp(event.target.value.replace(/\D/g, ""))
+                setOtp(
+                  event.target.value.replace(/\D/g, "")
+                )
               }
               placeholder="Enter OTP"
               required
@@ -223,7 +322,9 @@ export default function LoginPage() {
               type="submit"
               disabled={loading || otp.length !== 6}
             >
-              {loading ? "Verifying..." : "Verify and continue"}
+              {loading
+                ? "Verifying..."
+                : "Verify and continue"}
             </button>
 
             <button
@@ -238,15 +339,114 @@ export default function LoginPage() {
           </form>
         )}
 
-        {error && <p className="auth-error">{error}</p>}
-        {message && <p className="auth-success">{message}</p>}
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {message && (
+          <p className="auth-success">
+            {message}
+          </p>
+        )}
 
         <p className="auth-footnote">
-          Your phone number is verified securely using our OTP authentication.
+          Your phone number is verified securely using our
+          OTP authentication.
         </p>
       </section>
 
-      {/* First-login WhatsApp consent dialog */}
+      {/* PROFILE COMPLETION DIALOG */}
+      {profileOpen && (
+        <div className="whatsapp-consent-overlay">
+          <section
+            className="whatsapp-consent-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-completion-title"
+          >
+            <div className="whatsapp-consent-icon">
+              <span>SM</span>
+            </div>
+
+            <p className="whatsapp-consent-eyebrow">
+              SUPER MINI MART
+            </p>
+
+            <h2 id="profile-completion-title">
+              Complete your profile
+            </h2>
+
+            <p className="whatsapp-consent-description">
+              Just a few details to finish setting up
+              your account.
+            </p>
+
+            <form onSubmit={handleProfileSubmit}>
+              <div className="onboarding-field">
+                <label htmlFor="onboarding-name">
+                  Full name
+                </label>
+
+                <input
+                  id="onboarding-name"
+                  type="text"
+                  value={fullName}
+                  onChange={(event) =>
+                    setFullName(event.target.value)
+                  }
+                  placeholder="Enter your full name"
+                  minLength={2}
+                  maxLength={80}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+
+              <div className="onboarding-field">
+                <label htmlFor="onboarding-email">
+                  Email address
+                </label>
+
+                <input
+                  id="onboarding-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) =>
+                    setEmail(event.target.value)
+                  }
+                  placeholder="Enter your email address"
+                  maxLength={254}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+
+              {profileError && (
+                <p
+                  className="whatsapp-consent-error"
+                  role="alert"
+                >
+                  {profileError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="whatsapp-consent-allow"
+                disabled={profileSaving}
+              >
+                {profileSaving
+                  ? "Saving profile..."
+                  : "Save and continue"}
+              </button>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {/* WHATSAPP CONSENT DIALOG */}
       {consentOpen && (
         <div className="whatsapp-consent-overlay">
           <section
@@ -268,8 +468,8 @@ export default function LoginPage() {
             </h2>
 
             <p className="whatsapp-consent-description">
-              Receive important updates about your grocery orders
-              directly on your WhatsApp number.
+              Receive important updates about your grocery
+              orders directly on your WhatsApp number.
             </p>
 
             <div className="whatsapp-consent-benefits">
@@ -296,13 +496,17 @@ export default function LoginPage() {
 
             <p className="whatsapp-consent-legal">
               By allowing, you agree to receive transactional
-              WhatsApp notifications from Super Mini Mart on your
-              verified phone number. You can withdraw consent later.
-              You can continue shopping if you decline.
+              WhatsApp notifications from Super Mini Mart on
+              your verified phone number. You can withdraw
+              consent later. You can continue shopping if
+              you decline.
             </p>
 
             {consentError && (
-              <p className="whatsapp-consent-error" role="alert">
+              <p
+                className="whatsapp-consent-error"
+                role="alert"
+              >
                 {consentError}
               </p>
             )}

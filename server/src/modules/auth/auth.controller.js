@@ -106,22 +106,21 @@ export async function updateCurrentUser(req, res, next) {
   try {
     const { name, email } = req.body ?? {};
 
-    if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 80) {
+    if (
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      name.trim().length > 80
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Name must contain between 2 and 80 characters.",
+        message: "Enter your full name (2–80 characters).",
       });
     }
 
     if (
-      email !== undefined &&
-      email !== null &&
-      email !== "" &&
-      (
-        typeof email !== "string" ||
-        email.length > 254 ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-      )
+      typeof email !== "string" ||
+      email.trim().length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
     ) {
       return res.status(400).json({
         success: false,
@@ -133,7 +132,7 @@ export async function updateCurrentUser(req, res, next) {
       where: { id: req.user.id },
       data: {
         name: name.trim(),
-        email: email?.trim() || null,
+        email: email.trim().toLowerCase(),
       },
       select: {
         id: true,
@@ -146,14 +145,13 @@ export async function updateCurrentUser(req, res, next) {
 
     return res.status(200).json({
       success: true,
-      message: "Profile updated successfully.",
+      message: "Profile completed successfully.",
       user: updatedUser,
     });
   } catch (error) {
     return next(error);
   }
 }
-
 
 export async function logout(req, res, next) {
   setNoStore(res);
