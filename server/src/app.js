@@ -127,7 +127,6 @@ app.use("/api/v1/notifications", notificationRoutes);
 // Uploads
 app.use("/api/v1/uploads", uploadRoutes);
 app.use("/api/v1/admin", adminRoutes);
-app.use("/api/v1/whatsapp/webhook", whatsappWebhookRoutes);
 // Unknown routes — must remain last
 app.use((req, res) => {
   res.status(404).json({
