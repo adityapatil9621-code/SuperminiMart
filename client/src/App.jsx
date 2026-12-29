@@ -28,6 +28,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import { useAuthStore } from "./store/authStore";
 import api from "./lib/api";
 import ProductImagesPage from "./admin/pages/ProductImagesPage";
+ import StorefrontHome from "./components/StorefrontHome";
 import NotificationsPage from "./admin/pages/NotificationsPage";
 function HomePage() {
   const [cartItems, setCartItems] = useState([]);
@@ -102,42 +103,36 @@ function HomePage() {
     }
   }
 
-  return (
-    <>
-      <Header cartCount={cartCount} onSearch={setSearch} />
+  
 
-      {cartMessage && (
-        <div className="cart-toast" role="status">
-          {cartMessage}
-          <button
-            onClick={() => setCartMessage("")}
-            aria-label="Dismiss message"
-          >
-            ×
-          </button>
-        </div>
-      )}
+ return (
+  <>
+    {cartMessage && (
+      <div className="cart-toast" role="status">
+        {cartMessage}
+        <button
+          onClick={() => setCartMessage("")}
+          aria-label="Dismiss message"
+        >
+          ×
+        </button>
+      </div>
+    )}
 
-      <main>
-        <Hero />
+    <StorefrontHome
+      cartCount={cartCount}
+      cartItems={cartItems}
+      onAdd={addToCart}
+      onUpdateQuantity={updateCartQuantity}
+      search={search}
+      onSearch={setSearch}
+      selectedCategory={selectedCategory}
+      onSelectCategory={setSelectedCategory}
+    />
+  </>
+ );
 
-        <CategorySection
-          selectedCategory={selectedCategory}
-          onSelect={setSelectedCategory}
-        />
 
-        <ProductSection
-          search={search}
-          selectedCategory={selectedCategory}
-          cartItems={cartItems}
-          onAdd={addToCart}
-          onUpdateQuantity={updateCartQuantity}
-        />
-      </main>
-
-      <Footer />
-    </>
-  );
 }
 
 function AppRoutes() {
