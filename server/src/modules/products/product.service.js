@@ -47,6 +47,18 @@ const productSelect = {
   },
 };
 
+function addAvailableQuantity(product) {
+  if (!product) return product;
+
+  return {
+    ...product,
+    variants: product.variants.map(({ stockOnHand, reservedQty, ...variant }) => ({
+      ...variant,
+      availableQty: Math.max(0, stockOnHand - reservedQty),
+    })),
+  };
+}
+
 function buildOrderBy(sort) {
   return sort === "name_asc"
     ? { name: "asc" }
@@ -107,7 +119,7 @@ export async function getProducts({
   ]);
 
   return {
-    products,
+    products: products.map(addAvailableQuantity),
     pagination: {
       page,
       limit,
@@ -120,7 +132,7 @@ export async function getProducts({
 }
 
 export async function getProductBySlug(slug) {
-  return prisma.product.findFirst({
+  const product = await prisma.product.findFirst({
     where: {
       slug,
       isActive: true,
@@ -130,4 +142,6 @@ export async function getProductBySlug(slug) {
     },
     select: productSelect,
   });
+
+  return addAvailableQuantity(product);
 }
