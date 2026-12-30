@@ -226,6 +226,8 @@ export default function StorefrontHome({
 
     closeCartTimer.current = window.setTimeout(() => {
       closeCartTimer.current = null;
+      setShowFloatingCart(false);
+      setIsFloatingCartClosing(false);
       onUpdateQuantity(item, quantity);
     }, 460);
   }
