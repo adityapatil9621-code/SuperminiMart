@@ -1280,7 +1280,7 @@
   position: fixed;
   z-index: 30;
   left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: max(10px, env(safe-area-inset-bottom));
   min-width: 238px;
   min-height: 70px;
   padding: 11px 15px 11px 11px;
@@ -1292,17 +1292,17 @@
   border: 1px solid rgba(255,255,255,.12);
   box-shadow: 0 12px 35px rgba(23,43,69,.24);
   transform: translateX(-50%);
-  animation: bm-cart-enter 260ms cubic-bezier(.2,.75,.25,1) both;
-  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  animation: bm-cart-enter 620ms cubic-bezier(.2,.75,.25,1) both;
+  transition: transform 420ms cubic-bezier(.2,.75,.25,1), box-shadow 420ms ease, background 420ms ease;
 }
 
 .bm-floating-cart:hover {
-  transform: translate(-50%, -3px);
+  transform: translate(-50%, -11px);
   background: #203b5d;
-  box-shadow: 0 16px 38px rgba(23,43,69,.3);
+  box-shadow: 0 20px 44px rgba(23,43,69,.32);
 }
 
-.bm-floating-cart:active { transform: translate(-50%, -1px) scale(.985); }
+.bm-floating-cart:active { transform: translate(-50%, -5px) scale(.985); }
 .bm-floating-cart:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 
 .bm-floating-cart-stack {
@@ -1374,7 +1374,7 @@
 @media (max-width: 700px) {
   .bm-floating-cart {
     left: 50%;
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: max(7px, env(safe-area-inset-bottom));
     min-width: min(290px, calc(100vw - 28px));
     min-height: 62px;
     padding: 9px 13px 9px 9px;
