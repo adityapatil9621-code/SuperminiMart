@@ -195,7 +195,27 @@ export default function StorefrontHome({
   const [hasNextPage, setHasNextPage] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [showFloatingCart, setShowFloatingCart] = useState(cartCount > 0);
+  const [isFloatingCartClosing, setIsFloatingCartClosing] = useState(false);
   const productRequestVersion = useRef(0);
+
+  useEffect(() => {
+    if (cartCount > 0) {
+      setShowFloatingCart(true);
+      setIsFloatingCartClosing(false);
+      return undefined;
+    }
+
+    if (!showFloatingCart) return undefined;
+
+    setIsFloatingCartClosing(true);
+    const closeTimer = window.setTimeout(() => {
+      setShowFloatingCart(false);
+      setIsFloatingCartClosing(false);
+    }, 460);
+
+    return () => window.clearTimeout(closeTimer);
+  }, [cartCount, showFloatingCart]);
 
   const selectedCategorySlug =
     categories.find((category) => category.id === selectedCategory)?.slug || "";
@@ -682,11 +702,13 @@ export default function StorefrontHome({
         </section>
       </main>
 
-      {cartCount > 0 && (
+      {showFloatingCart && (
         <Link
           to="/cart"
-          className="bm-floating-cart"
+          className={`bm-floating-cart${isFloatingCartClosing ? " is-closing" : ""}`}
           aria-label={`View cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+          aria-hidden={isFloatingCartClosing}
+          tabIndex={isFloatingCartClosing ? -1 : undefined}
         >
           <span className="bm-floating-cart-stack" aria-hidden="true">
             {cartItems
