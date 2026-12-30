@@ -1386,3 +1386,54 @@
 @media (prefers-reduced-motion: reduce) {
   .bm-floating-cart { animation: none; }
 }
+
+
+/* Consistent rounded geometry for storefront cards and controls */
+.bm-product-card {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.bm-product-photo {
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+
+.bm-product-discount,
+.bm-product-featured {
+  border-radius: 999px;
+}
+
+.bm-category-tabs button,
+.bm-products-search,
+.bm-hero-cta,
+.bm-add-button,
+.bm-quantity,
+.bm-state button,
+.bm-load-more,
+.bm-last-call > a {
+  border-radius: 10px;
+}
+
+.bm-floating-cart {
+  border-radius: 20px;
+}
+
+.bm-floating-cart-thumb {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+  .bm-product-photo {
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .bm-product-photo {
+    aspect-ratio: 1 / 1;
+    height: auto;
+  }
+}
