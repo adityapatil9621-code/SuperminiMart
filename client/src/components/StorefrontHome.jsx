@@ -61,21 +61,27 @@ function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
   const available = variant ? availableStock(variant) : 0;
   const soldOut = !variant || available <= 0;
 
-  const discount =
+  const savingsPaise =
     variant?.mrpPaise > variant?.pricePaise
-      ? Math.round(
-          ((variant.mrpPaise - variant.pricePaise) /
-            variant.mrpPaise) *
-            100
-        )
+      ? variant.mrpPaise - variant.pricePaise
+      : 0;
+
+  const discount =
+    savingsPaise > 0
+      ? Math.round((savingsPaise / variant.mrpPaise) * 100)
       : 0;
 
   return (
     <article className="bm-product-card">
       <div className="bm-product-photo">
         {discount > 0 && (
-          <span className="bm-product-discount">
-            SAVE {discount}%
+          <span
+            className="bm-product-discount"
+            title={`You save ${money(savingsPaise)} compared with the MRP`}
+            aria-label={`Save ${money(savingsPaise)}, ${discount} percent off`}
+          >
+            <strong>SAVE {money(savingsPaise)}</strong>
+            <small>{discount}% OFF</small>
           </span>
         )}
 
