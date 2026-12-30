@@ -1441,7 +1441,9 @@
 
 /* Green palette refinements */
 .bm-store {
-  --green: #2f8f5b;\n  --green-dark: #236d45;\n  --green-soft: #edf6e8;
+  --green: #2f8f5b;
+  --green-dark: #236d45;
+  --green-soft: #edf6e8;
 }
 
 .bm-product-card:hover {
