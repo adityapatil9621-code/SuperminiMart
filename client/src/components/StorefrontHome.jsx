@@ -688,9 +688,16 @@ export default function StorefrontHome({
           className="bm-floating-cart"
           aria-label={`View cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}, subtotal ${money(cartSubtotalPaise)}`}
         >
-          <span className="bm-floating-cart-icon">
-            <ShoppingBag size={20} strokeWidth={2.2} />
-            <b>{cartCount > 99 ? "99+" : cartCount}</b>
+          <span className="bm-floating-cart-stack" aria-hidden="true">
+            {cartItems
+              .filter((item) => item.image)
+              .slice(0, 3)
+              .map((item, index) => (
+                <span className="bm-floating-cart-thumb" key={item.id} style={{ "--stack-index": index }}>
+                  <img src={item.image} alt="" />
+                </span>
+              ))}
+            <b className="bm-floating-cart-count">{cartCount > 99 ? "99+" : cartCount}</b>
           </span>
           <span className="bm-floating-cart-copy">
             <strong>View your bag</strong>
