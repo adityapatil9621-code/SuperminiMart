@@ -756,17 +756,31 @@ export async function updateAdminOrderStatus(
       });
 
       // Persist the event for future asynchronous notifications.
+      // Persist push notification event.
+      await tx.outboxEvent.create({
+       data: {
+         eventType: "ORDER_STATUS_CHANGED",
+         aggregateId: orderId,
+         payload: {
+           orderId,
+           orderNumber: order.orderNumber,
+           previousStatus: order.status,
+            newStatus: nextStatus,
+          },
+        },
+      });
+
       await tx.outboxEvent.create({
         data: {
-          eventType: "ORDER_STATUS_CHANGED",
+          eventType: "ORDER_STATUS_WHATSAPP",
           aggregateId: orderId,
           payload: {
             orderId,
             orderNumber: order.orderNumber,
             previousStatus: order.status,
             newStatus: nextStatus,
-          },
-        },
+         },
+       },
       });
 
       return tx.order.findUnique({
