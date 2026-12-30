@@ -61,14 +61,11 @@ function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
   const available = variant ? availableStock(variant) : 0;
   const soldOut = !variant || available <= 0;
 
-  const savingsPaise =
-    variant?.mrpPaise > variant?.pricePaise
-      ? variant.mrpPaise - variant.pricePaise
-      : 0;
-
   const discount =
-    savingsPaise > 0
-      ? Math.round((savingsPaise / variant.mrpPaise) * 100)
+    variant?.mrpPaise > variant?.pricePaise
+      ? Math.round(
+          ((variant.mrpPaise - variant.pricePaise) / variant.mrpPaise) * 100
+        )
       : 0;
 
   return (
@@ -77,11 +74,9 @@ function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
         {discount > 0 && (
           <span
             className="bm-product-discount"
-            title={`You save ${money(savingsPaise)} compared with the MRP`}
-            aria-label={`Save ${money(savingsPaise)}, ${discount} percent off`}
+            aria-label={`${discount} percent off`}
           >
-            <strong>SAVE {money(savingsPaise)}</strong>
-            <small>{discount}% OFF</small>
+            <strong>SAVE {discount}%</strong>
           </span>
         )}
 
@@ -197,25 +192,43 @@ export default function StorefrontHome({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [showFloatingCart, setShowFloatingCart] = useState(cartCount > 0);
   const [isFloatingCartClosing, setIsFloatingCartClosing] = useState(false);
+  const closeCartTimer = useRef(null);
   const productRequestVersion = useRef(0);
 
   useEffect(() => {
     if (cartCount > 0) {
       setShowFloatingCart(true);
-      setIsFloatingCartClosing(false);
+      if (!closeCartTimer.current) setIsFloatingCartClosing(false);
       return undefined;
     }
 
-    if (!showFloatingCart) return undefined;
+    if (!showFloatingCart || closeCartTimer.current) return undefined;
 
     setIsFloatingCartClosing(true);
     const closeTimer = window.setTimeout(() => {
       setShowFloatingCart(false);
       setIsFloatingCartClosing(false);
+      closeCartTimer.current = null;
     }, 460);
 
     return () => window.clearTimeout(closeTimer);
   }, [cartCount, showFloatingCart]);
+
+  function handleProductQuantityUpdate(item, quantity) {
+    if (quantity > 0 || cartCount !== 1) {
+      onUpdateQuantity(item, quantity);
+      return;
+    }
+
+    if (closeCartTimer.current) window.clearTimeout(closeCartTimer.current);
+    setShowFloatingCart(true);
+    setIsFloatingCartClosing(true);
+
+    closeCartTimer.current = window.setTimeout(() => {
+      closeCartTimer.current = null;
+      onUpdateQuantity(item, quantity);
+    }, 460);
+  }
 
   const selectedCategorySlug =
     categories.find((category) => category.id === selectedCategory)?.slug || "";
@@ -659,7 +672,7 @@ export default function StorefrontHome({
                   product={product}
                   cartItems={cartItems}
                   onAdd={onAdd}
-                  onUpdateQuantity={onUpdateQuantity}
+                  onUpdateQuantity={handleProductQuantityUpdate}
                 />
               ))}
             </div>
