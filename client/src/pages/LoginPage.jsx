@@ -62,7 +62,7 @@ export default function LoginPage() {
       setOtpRequested(true);
 
       setMessage(
-        "OTP generated successfully. Check the backend terminal for your development OTP."
+        "Verification code sent to your WhatsApp number."
       );
     } catch (err) {
       setError(
