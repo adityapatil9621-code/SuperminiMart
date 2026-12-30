@@ -69,7 +69,7 @@ export async function releaseOtpRequest(phoneNumber) {
 
 export async function stageOtp(phoneNumber, otp) {
   const phone = normalizePhone(phoneNumber);
-  if (typeof otp !== "string" || !/^\\d{6}$/.test(otp)) {
+  if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
     throw new Error("INVALID_OTP_FORMAT");
   }
 
