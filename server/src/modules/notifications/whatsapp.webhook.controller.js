@@ -165,35 +165,6 @@ async function persistEvent(event) {
   );
 
   await prisma.$transaction(async (tx) => {
-    await tx.whatsAppMessage.upsert({
-  where: {
-    waMessageId: result.messageId,
-  },
-
-  create: {
-    waMessageId: result.messageId,
-    direction: "OUTBOUND",
-    fromPhone: null,
-    toPhone: result.recipient,
-    messageType: "template",
-    templateName,
-    status: "ACCEPTED",
-    orderId: order.id,
-    payload: {
-      templateName,
-      languageCode: "en_US",
-      providerAccepted: true,
-      orderNumber: order.orderNumber,
-    },
-  },
-
-  update: {
-    // Preserve the status already received from Meta.
-    // Do not overwrite SENT, DELIVERED, READ or FAILED.
-    orderId: order.id,
-    templateName,
-  },
- });
     const existing = await tx.whatsAppMessage.findUnique({
       where: {
         waMessageId: event.message.waMessageId,
