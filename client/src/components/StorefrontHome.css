@@ -1293,7 +1293,7 @@
   box-shadow: 0 12px 35px rgba(23,43,69,.24);
   transform: translateX(-50%);
   animation: bm-cart-enter 620ms cubic-bezier(.2,.75,.25,1) both;
-  transition: transform 420ms cubic-bezier(.2,.75,.25,1), box-shadow 420ms ease, background 420ms ease;
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.75,.25,1), box-shadow 420ms ease, background 420ms ease;
 }
 
 .bm-floating-cart:hover {
@@ -1303,6 +1303,13 @@
 }
 
 .bm-floating-cart:active { transform: translate(-50%, -5px) scale(.985); }
+
+.bm-floating-cart.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 22px) scale(.94);
+  box-shadow: 0 4px 14px rgba(23,43,69,.08);
+}
 .bm-floating-cart:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 
 .bm-floating-cart-stack {
@@ -1384,7 +1391,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bm-floating-cart { animation: none; }
+  .bm-floating-cart {
+    animation: none;
+    transition: none;
+  }
 }
 
 
