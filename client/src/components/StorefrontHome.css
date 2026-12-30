@@ -2,14 +2,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap");
 
 .bm-store {
-  --red: #e52c24;
-  --red-dark: #bd201b;
-  --yellow: #ffdc39;
-  --navy: #172b45;
-  --ink: #202329;
-  --paper: #fffdf7;
-  --muted: #77766f;
-  --line: #e8e4d9;
+  --red: #2f8f5b;
+  --red-dark: #236d45;
+  --yellow: #d9efc7;
+  --navy: #173f35;
+  --ink: #1f2d27;
+  --paper: #fbfdf8;
+  --muted: #718078;
+  --line: #e1e9df;
 
   min-height: 100vh;
   color: var(--ink);
@@ -226,7 +226,7 @@
 
 .bm-hero-cta:hover {
   transform: translateY(-2px);
-  background: #ffe66e;
+  background: #e8f5dc;
 }
 
 .bm-hero-footnote {
@@ -1227,7 +1227,7 @@
   margin: 7px 0 3px;
   padding: 7px 9px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 10px;
   color: var(--ink);
   background: #fff;
   font-size: 11px;
@@ -1290,7 +1290,7 @@
   background: var(--navy);
   color: #fff !important;
   border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 12px 35px rgba(23,43,69,.24);
+  box-shadow: 0 12px 35px rgba(23,63,53,.24);
   transform: translateX(-50%);
   animation: bm-cart-enter 260ms cubic-bezier(.2,.75,.25,1) both;
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
@@ -1298,8 +1298,8 @@
 
 .bm-floating-cart:hover {
   transform: translate(-50%, -3px);
-  background: #203b5d;
-  box-shadow: 0 16px 38px rgba(23,43,69,.3);
+  background: #245c49;
+  box-shadow: 0 16px 38px rgba(23,63,53,.3);
 }
 
 .bm-floating-cart:active { transform: translate(-50%, -1px) scale(.985); }
@@ -1436,4 +1436,40 @@
     aspect-ratio: 1 / 1;
     height: auto;
   }
+}
+
+
+/* Green palette refinements */
+.bm-store {
+  --green-soft: #edf6e8;
+}
+
+.bm-product-card:hover {
+  box-shadow: 0 12px 28px rgba(28, 82, 57, 0.12);
+}
+
+.bm-product-photo,
+.bm-product-placeholder {
+  background: #eef3e9;
+}
+
+.bm-product-discount {
+  background: var(--red);
+}
+
+.bm-product-featured,
+.bm-hero-stamp {
+  background: var(--yellow);
+}
+
+.bm-floating-cart {
+  box-shadow: 0 14px 38px rgba(23, 63, 53, 0.24);
+}
+
+.bm-floating-cart-thumb {
+  border-color: var(--navy);
+}
+
+.bm-product-variant-select {
+  border-radius: 10px;
 }
