@@ -35,32 +35,73 @@ function getOtpKey(phone) {
   return `${OTP_KEY_PREFIX}${phone}`;
 }
 
-export async function generateOtp(phoneNumber) {
+const OTP_PENDING_KEY_PREFIX = "smm:otp:pending:";
+const OTP_COOLDOWN_KEY_PREFIX = "smm:otp:cooldown:";
+
+export async function createOtpChallenge(phoneNumber) {
   const phone = normalizePhone(phoneNumber);
   const otp = crypto.randomInt(100000, 1000000).toString();
-  const key = getOtpKey(phone);
 
-  const transaction = redis.multi();
-
-  transaction.hset(key, {
-    otpHash: hashOtp(phone, otp),
-    attempts: "0",
-  });
-
-  transaction.expire(key, OTP_TTL_SECONDS);
-
-  const result = await transaction.exec();
-
-  if (!result || result.some(([error]) => error)) {
-    throw new Error("OTP_STORAGE_FAILED");
-  }
-
-  // Internal use only. Never return this value from a production API.
   return {
     phone,
     otp,
     expiresIn: OTP_TTL_SECONDS,
   };
+}
+
+export async function reserveOtpRequest(phoneNumber) {
+  const phone = normalizePhone(phoneNumber);
+  const result = await redis.set(
+    `${OTP_COOLDOWN_KEY_PREFIX}${phone}`,
+    "1",
+    "EX",
+    60,
+    "NX"
+  );
+
+  return result === "OK";
+}
+
+export async function releaseOtpRequest(phoneNumber) {
+  const phone = normalizePhone(phoneNumber);
+  await redis.del(`${OTP_COOLDOWN_KEY_PREFIX}${phone}`);
+}
+
+export async function stageOtp(phoneNumber, otp) {
+  const phone = normalizePhone(phoneNumber);
+  if (typeof otp !== "string" || !/^\\d{6}$/.test(otp)) {
+    throw new Error("INVALID_OTP_FORMAT");
+  }
+
+  const key = `${OTP_PENDING_KEY_PREFIX}${phone}`;
+  const transaction = redis.multi();
+  transaction.hset(key, {
+    otpHash: hashOtp(phone, otp),
+    attempts: "0",
+  });
+  transaction.expire(key, 60);
+
+  const result = await transaction.exec();
+  if (!result || result.some(([error]) => error)) {
+    throw new Error("OTP_STORAGE_FAILED");
+  }
+}
+
+export async function activateStagedOtp(phoneNumber) {
+  const phone = normalizePhone(phoneNumber);
+  const pendingKey = `${OTP_PENDING_KEY_PREFIX}${phone}`;
+  const activeKey = getOtpKey(phone);
+
+  const exists = await redis.exists(pendingKey);
+  if (!exists) throw new Error("OTP_STAGE_MISSING");
+
+  await redis.rename(pendingKey, activeKey);
+  await redis.expire(activeKey, OTP_TTL_SECONDS);
+}
+
+export async function discardStagedOtp(phoneNumber) {
+  const phone = normalizePhone(phoneNumber);
+  await redis.del(`${OTP_PENDING_KEY_PREFIX}${phone}`);
 }
 
 export async function verifyOtp(phoneNumber, submittedOtp) {
