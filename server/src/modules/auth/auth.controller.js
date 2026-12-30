@@ -2,7 +2,16 @@
 import { prisma } from "../../config/database.js";
 import { env } from "../../config/env.js";
 
-import { generateOtp, verifyOtp } from "./otp.service.js";
+import {
+  activateStagedOtp,
+  createOtpChallenge,
+  discardStagedOtp,
+  releaseOtpRequest,
+  reserveOtpRequest,
+  stageOtp,
+  verifyOtp,
+} from "./otp.service.js";
+import { sendWhatsAppOtp } from "../notifications/whatsapp.service.js";
 
 import {
   createPhoneUserSession,
@@ -240,40 +249,82 @@ export async function revokeDeviceSession(req, res, next) {
 export async function requestOtp(req, res, next) {
   setNoStore(res);
 
+  let phone;
+  let staged = false;
+  let reserved = false;
+
   try {
-    // SMS delivery has not been configured yet.
-    // Never expose development OTPs in production.
-    if (env.NODE_ENV === "production") {
-      return res.status(503).json({
-        success: false,
-        message: "OTP delivery is not configured.",
-      });
-    }
+    const { phone: submittedPhone } = req.body ?? {};
 
-    const { phone } = req.body ?? {};
-
-    if (typeof phone !== "string") {
+    if (typeof submittedPhone !== "string") {
       return res.status(400).json({
         success: false,
         message: "A valid phone number is required.",
       });
     }
 
-    const result = await generateOtp(phone);
+    const challenge = await createOtpChallenge(submittedPhone);
+    phone = challenge.phone;
 
-    // Development only. This must never run in production.
-    console.info(`[DEV OTP] ${result.phone}: ${result.otp}`);
+    reserved = await reserveOtpRequest(phone);
+    if (!reserved) {
+      return res.status(429).json({
+        success: false,
+        message: "Please wait 60 seconds before requesting another OTP.",
+        retryAfterSeconds: 60,
+      });
+    }
+
+    await stageOtp(phone, challenge.otp);
+    staged = true;
+
+    await sendWhatsAppOtp({
+      to: phone,
+      otp: challenge.otp,
+    });
+
+    // Activate only after Meta accepts the message. A failed delivery
+    // therefore does not invalidate a previously issued OTP.
+    await activateStagedOtp(phone);
+    staged = false;
 
     return res.status(200).json({
       success: true,
-      message: "Development OTP generated. Check the server terminal.",
-      expiresIn: result.expiresIn,
+      message: "Verification code sent to your WhatsApp number.",
+      expiresIn: challenge.expiresIn,
+      resendAfterSeconds: 60,
     });
   } catch (error) {
+    if (phone && staged) {
+      await discardStagedOtp(phone).catch(() => {});
+    }
+    if (phone && reserved) {
+      await releaseOtpRequest(phone).catch(() => {});
+    }
+
     if (error.message === "INVALID_PHONE") {
       return res.status(400).json({
         success: false,
         message: "Use a valid Indian mobile number with +91.",
+      });
+    }
+
+    if (error.message === "WHATSAPP_DISABLED") {
+      return res.status(503).json({
+        success: false,
+        message: "WhatsApp OTP delivery is currently unavailable.",
+      });
+    }
+
+    if (
+      error.message === "WHATSAPP_OTP_DELIVERY_FAILED" ||
+      error.message === "Could not connect to WhatsApp Cloud API." ||
+      error.message === "OTP_STORAGE_FAILED" ||
+      error.message === "OTP_STAGE_MISSING"
+    ) {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to send a verification code right now. Please try again shortly.",
       });
     }
 
