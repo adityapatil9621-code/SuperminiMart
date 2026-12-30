@@ -315,7 +315,7 @@ async function processWhatsAppEvent(event) {
     to: order.user.phone,
     templateName,
     parameters,
-    languageCode: "en_US",
+    languageCode: "en",
   });
 
   if (result.skipped || !result.messageId) {
@@ -343,7 +343,7 @@ async function processWhatsAppEvent(event) {
         orderId: order.id,
         payload: {
           templateName,
-          languageCode: "en_US",
+          languageCode: "en",
           providerAccepted: true,
           orderNumber: order.orderNumber,
         },
