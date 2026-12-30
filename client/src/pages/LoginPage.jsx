@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
@@ -14,10 +14,19 @@ export default function LoginPage() {
   const [phone, setPhone] = useState("+91");
   const [otp, setOtp] = useState("");
   const [otpRequested, setOtpRequested] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setResendSeconds((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendSeconds > 0]);
 
   // Profile completion
   const [pendingUser, setPendingUser] = useState(null);
@@ -37,33 +46,27 @@ export default function LoginPage() {
     return value.replace(/[\s-]/g, "");
   }
 
-  // STEP 1: Request OTP
-  async function sendOtp(event) {
-    event.preventDefault();
-
+  // STEP 1: Request or resend OTP
+  async function requestOtp() {
     setError("");
     setMessage("");
 
     const normalizedPhone = normalizePhone(phone);
-
-    if (!/^\+91[6-9]\d{9}$/.test(normalizedPhone)) {
+    if (!/^\\+91[6-9]\\d{9}$/.test(normalizedPhone)) {
       setError("Enter a valid 10-digit Indian mobile number.");
       return;
     }
 
     setLoading(true);
-
     try {
-      await api.post("/auth/otp/request", {
+      const response = await api.post("/auth/otp/request", {
         phone: normalizedPhone,
       });
-
       setPhone(normalizedPhone);
       setOtpRequested(true);
-
-      setMessage(
-        "Verification code sent to your WhatsApp number."
-      );
+      setOtp("");
+      setResendSeconds(response.data?.resendAfterSeconds ?? 60);
+      setMessage("Verification code sent to your WhatsApp number.");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -72,6 +75,11 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function sendOtp(event) {
+    event.preventDefault();
+    await requestOtp();
   }
 
   // STEP 2: Verify OTP
@@ -325,6 +333,19 @@ export default function LoginPage() {
               {loading
                 ? "Verifying..."
                 : "Verify and continue"}
+            </button>
+
+            <button
+              type="button"
+              className="auth-back"
+              onClick={requestOtp}
+              disabled={loading || resendSeconds > 0}
+            >
+              {loading
+                ? "Sending..."
+                : resendSeconds > 0
+                  ? `Resend OTP in ${resendSeconds}s`
+                  : "Resend OTP"}
             </button>
 
             <button
