@@ -297,3 +297,27 @@
     padding: 18px;
   }
 }
+
+
+/* Match the storefront's softer, rounded card language */
+.cart-item,
+.cart-summary,
+.cart-empty {
+  border-radius: 16px;
+}
+
+.cart-item-image {
+  border-radius: 12px;
+  aspect-ratio: 1 / 1;
+}
+
+.cart-clear,
+.cart-error,
+.cart-quantity,
+.cart-quantity button,
+.cart-minimum,
+.cart-unavailable,
+.cart-checkout-button,
+.cart-empty .primary-button {
+  border-radius: 10px;
+}
