@@ -186,12 +186,6 @@ export default function StorefrontHome({
 }) {
   const user = useAuthStore((state) => state.user);
 
-  const cartSubtotalPaise = cartItems.reduce(
-    (total, item) =>
-      total + Number(item.lineTotalPaise ?? (item.pricePaise || 0) * item.quantity),
-    0
-  );
-
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -692,7 +686,7 @@ export default function StorefrontHome({
         <Link
           to="/cart"
           className="bm-floating-cart"
-          aria-label={`View cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}, subtotal ${money(cartSubtotalPaise)}`}
+          aria-label={`View cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
         >
           <span className="bm-floating-cart-stack" aria-hidden="true">
             {cartItems
@@ -707,7 +701,7 @@ export default function StorefrontHome({
           </span>
           <span className="bm-floating-cart-copy">
             <strong>View your bag</strong>
-            <small>{cartCount} {cartCount === 1 ? "item" : "items"} · {money(cartSubtotalPaise)}</small>
+            <small>{cartCount} {cartCount === 1 ? "item" : "items"}</small>
           </span>
           <ArrowRight size={18} className="bm-floating-cart-arrow" />
         </Link>
