@@ -45,6 +45,13 @@ const envSchema = z
 
     VAPID_PUBLIC_KEY: z.string().min(1),
     VAPID_PRIVATE_KEY: z.string().min(1),
+    WHATSAPP_AUTH_OTP_TEMPLATE: z
+   .string()
+   .default("super_mini_mart_login_otp"),
+
+   WHATSAPP_AUTH_OTP_LANGUAGE: z
+    .string()
+    .default("en"),
 
     VAPID_SUBJECT: z.string().refine(
       (value) =>

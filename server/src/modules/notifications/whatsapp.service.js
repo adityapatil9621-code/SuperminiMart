@@ -170,3 +170,93 @@ export async function sendWhatsAppTemplate({
     templateName,
   };
 }
+
+export async function sendWhatsAppOtp({ to, otp }) {
+  if (!env.WHATSAPP_ENABLED) {
+    throw new Error("WHATSAPP_DISABLED");
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    throw new Error("INVALID_OTP_FORMAT");
+  }
+
+  const recipient = normalizePhoneNumber(to);
+
+  const template = {
+    name: env.WHATSAPP_AUTH_OTP_TEMPLATE,
+    language: {
+      code: env.WHATSAPP_AUTH_OTP_LANGUAGE,
+    },
+    components: [
+      {
+        type: "body",
+        parameters: [
+          {
+            type: "text",
+            text: otp,
+          },
+        ],
+      },
+      {
+        type: "button",
+        sub_type: "url",
+        index: "0",
+        parameters: [
+          {
+            type: "text",
+            text: otp,
+          },
+        ],
+      },
+    ],
+  };
+
+  const url =
+    `https://graph.facebook.com/` +
+    `${env.WHATSAPP_API_VERSION}/` +
+    `${env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: recipient,
+      type: "template",
+      template,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  const result = await response.json().catch(() => null);
+
+  if (!response.ok || !result?.messages?.[0]?.id) {
+    logger.error(
+      {
+        status: response.status,
+        errorCode: result?.error?.code,
+        templateName: env.WHATSAPP_AUTH_OTP_TEMPLATE,
+      },
+      "WhatsApp authentication OTP delivery failed"
+    );
+
+    throw new Error("WHATSAPP_OTP_DELIVERY_FAILED");
+  }
+
+  logger.info(
+    {
+      messageId: result.messages[0].id,
+      templateName: env.WHATSAPP_AUTH_OTP_TEMPLATE,
+    },
+    "WhatsApp authentication OTP accepted by Meta"
+  );
+
+  return {
+    success: true,
+    messageId: result.messages[0].id,
+  };
+}
