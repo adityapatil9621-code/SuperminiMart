@@ -64,6 +64,10 @@ const envSchema = z
     ),
   })
   .superRefine((value, ctx) => {
+    if (value.ELASTICSEARCH_ENABLED && !value.ELASTICSEARCH_URL) {
+      ctx.addIssue({ code: "custom", path: ["ELASTICSEARCH_URL"], message: "ELASTICSEARCH_URL is required when Elasticsearch is enabled." });
+    }
+
     if (!value.WHATSAPP_ENABLED) return;
 
     const requiredFields = [
