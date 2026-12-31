@@ -550,9 +550,11 @@ export default function StorefrontHome({
           <div className="bm-category-tabs">
             <button
               type="button"
-              className={!selectedCategory ? "active" : ""}
+              className={`bm-category-card ${!selectedCategory ? "active" : ""}`}
               onClick={() => onSelectCategory("")}
+              style={{ "--category-image": 'url("/images/smm-indian-brands-hero.jpg")' }}
             >
+              <span className="bm-category-card-shade" />
               <span className="bm-category-name">ALL PRODUCTS</span>
             </button>
 
@@ -562,14 +564,12 @@ export default function StorefrontHome({
                 <button
                   type="button"
                   key={category.id}
-                  className={
-                    selectedCategory === category.id ? "active" : ""
-                  }
+                  className={`bm-category-card ${selectedCategory === category.id ? "active" : ""}`}
                   onClick={() => onSelectCategory(category.id)}
+                  style={{ "--category-image": `url("${visual.image}")` }}
+                  aria-label={`Shop ${category.name}`}
                 >
-                  <span className="bm-category-art">
-                    <img src={visual.image} alt={visual.alt} loading="lazy" />
-                  </span>
+                  <span className="bm-category-card-shade" />
                   <span className="bm-category-name">{category.name}</span>
                 </button>
               );
