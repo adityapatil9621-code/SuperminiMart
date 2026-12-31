@@ -516,8 +516,8 @@ export default function StorefrontHome({
 
           <div className="bm-hero-visual">
             <img
-              src="/images/smm-indian-brands-hero.png"
-              alt="Indian grocery favourites including Amul, Britannia, Parle, Maggi, Horlicks and Tata Salt"
+              src="/images/smm-indian-brands-hero.jpg"
+              alt="Assorted packaged Indian grocery brands and household essentials"
             />
 
             <div className="bm-hero-stamp">
@@ -623,23 +623,23 @@ export default function StorefrontHome({
           <div className="bm-deal-gallery" aria-label="Everyday grocery essentials">
             <div className="bm-deal-gallery-main">
               <img
-                src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=88"
-                alt="A selection of everyday grocery and pantry essentials"
+                src="/images/smm-surf-excel.jpg"
+                alt="Surf Excel laundry detergent packs"
                 loading="lazy"
               />
             </div>
             <div className="bm-deal-gallery-card bm-deal-gallery-card-top">
               <img
-                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=520&q=85"
-                alt="Everyday bakery and packaged grocery essentials"
+                src="/images/smm-kwality-bread.jpg"
+                alt="Kwality brown bread"
                 loading="lazy"
               />
               <span>BAKERY FAVOURITES</span>
             </div>
             <div className="bm-deal-gallery-card bm-deal-gallery-card-bottom">
               <img
-                src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=520&q=85"
-                alt="Rice and pantry staples"
+                src="/images/smm-good-day-biscuits.jpg"
+                alt="Good Day biscuits and snack packs"
                 loading="lazy"
               />
               <span>PANTRY FAVOURITES</span>
