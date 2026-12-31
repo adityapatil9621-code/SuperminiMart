@@ -3877,3 +3877,28 @@
   .bm-products-section,
   .bm-last-call { margin-top: 16px !important; }
 }
+
+
+/* Compact card spacing across the storefront. */
+.bm-category-tabs {
+  gap: 12px !important;
+  padding-top: 16px !important;
+  padding-bottom: 12px !important;
+}
+.bm-product-grid {
+  gap: 12px !important;
+}
+.bm-category-section,
+.bm-products-section {
+  margin-top: 16px !important;
+}
+.bm-product-card,
+.bm-category-card {
+  box-shadow: 0 7px 18px rgba(35,57,44,.07), inset 0 1px rgba(255,255,255,.85);
+}
+@media (max-width: 700px) {
+  .bm-category-tabs { gap: 10px !important; }
+  .bm-product-grid { gap: 10px !important; }
+  .bm-category-section,
+  .bm-products-section { margin-top: 12px !important; }
+}
