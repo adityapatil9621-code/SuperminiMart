@@ -230,3 +230,40 @@ export async function searchProductIds({ search, category, page, limit }) {
   });
   return toPage(textResults);
 }
+
+
+/**
+ * Persist an index operation in PostgreSQL in the same transaction as the
+ * product mutation. The outbox worker retries delivery if Elasticsearch is down.
+ */
+export async function enqueueProductIndex(tx, productId) {
+  if (!enabled) return null;
+  return tx.outboxEvent.create({
+    data: {
+      eventType: "PRODUCT_INDEX_UPSERT",
+      aggregateId: productId,
+      payload: { productId },
+    },
+  });
+}
+
+export async function enqueueProductIndexRebuild(reason = "scheduled-reconciliation") {
+  if (!enabled) return null;
+  return prisma.outboxEvent.create({
+    data: {
+      eventType: "PRODUCT_INDEX_REBUILD",
+      aggregateId: "product-catalog",
+      payload: { reason },
+    },
+  });
+}
+
+export async function processProductIndexEvent(event) {
+  if (event.eventType === "PRODUCT_INDEX_REBUILD") {
+    return rebuildProductIndex();
+  }
+  const productId = event.payload?.productId || event.aggregateId;
+  if (!productId) throw new Error("Product index event is missing productId.");
+  await indexProduct(productId);
+  return { productId };
+}
