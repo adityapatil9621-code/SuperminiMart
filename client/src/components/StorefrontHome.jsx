@@ -54,7 +54,7 @@ function availableStock(variant) {
 const CATEGORY_IMAGES = [
     { match: ["dairy", "egg", "milk"], image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=240&q=85", alt: "Milk and dairy products" },
   { match: ["bakery", "bread"], image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=85", alt: "Fresh bakery bread" },
-  { match: ["snack"], image: "https://images.unsplash.com/photo-1621939514649-280e2aa6f0e7?auto=format&fit=crop&w=240&q=85", alt: "Assorted snacks" },
+  { match: ["snack"], image: "/images/smm-good-day-biscuits.jpg", alt: "Good Day biscuits and packaged snacks" },
   { match: ["beverage", "drink", "juice"], image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=240&q=85", alt: "Refreshing beverages" },
   { match: ["rice", "grain"], image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=240&q=85", alt: "Rice and grains" },
   { match: ["staple", "pulse", "lentil"], image: "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=240&q=85", alt: "Everyday pantry staples" },
@@ -545,7 +545,6 @@ export default function StorefrontHome({
                 SHOP BY <span>CATEGORY.</span>
               </h2>
             </div>
-            <span className="bm-section-number">01 / CATEGORIES</span>
           </div>
 
           <div className="bm-category-tabs">
@@ -554,13 +553,6 @@ export default function StorefrontHome({
               className={!selectedCategory ? "active" : ""}
               onClick={() => onSelectCategory("")}
             >
-              <span className="bm-category-art">
-                <img
-                  src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=85"
-                  alt=""
-                  loading="lazy"
-                />
-              </span>
               <span className="bm-category-name">ALL PRODUCTS</span>
             </button>
 
