@@ -43,6 +43,28 @@ function availableStock(variant) {
   );
 }
 
+const CATEGORY_IMAGES = [
+  { match: ["fruit"], image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=240&q=85", alt: "Fresh assorted fruits" },
+  { match: ["vegetable", "veg"], image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=85", alt: "Fresh vegetables" },
+  { match: ["dairy", "egg", "milk"], image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=240&q=85", alt: "Milk and dairy products" },
+  { match: ["bakery", "bread"], image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=85", alt: "Fresh bakery bread" },
+  { match: ["snack"], image: "https://images.unsplash.com/photo-1621939514649-280e2aa6f0e7?auto=format&fit=crop&w=240&q=85", alt: "Assorted snacks" },
+  { match: ["beverage", "drink", "juice"], image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=240&q=85", alt: "Refreshing beverages" },
+  { match: ["rice", "grain"], image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=240&q=85", alt: "Rice and grains" },
+  { match: ["staple", "pulse", "lentil"], image: "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=240&q=85", alt: "Everyday pantry staples" },
+  { match: ["personal", "care", "hygiene"], image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=240&q=85", alt: "Personal care essentials" },
+];
+
+function getCategoryImage(categoryName) {
+  const normalized = String(categoryName || "").toLowerCase();
+  return CATEGORY_IMAGES.find((entry) =>
+    entry.match.some((keyword) => normalized.includes(keyword))
+  ) || {
+    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=85",
+    alt: `${categoryName || "Grocery"} category`,
+  };
+}
+
 function ProductCard({ product, cartItems, onAdd, onUpdateQuantity }) {
   const variants = product.variants || [];
   const [selectedVariantId, setSelectedVariantId] = useState(() => {
@@ -538,21 +560,34 @@ export default function StorefrontHome({
               className={!selectedCategory ? "active" : ""}
               onClick={() => onSelectCategory("")}
             >
-              ALL PRODUCTS
+              <span className="bm-category-art">
+                <img
+                  src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=85"
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+              <span className="bm-category-name">ALL PRODUCTS</span>
             </button>
 
-            {categories.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                className={
-                  selectedCategory === category.id ? "active" : ""
-                }
-                onClick={() => onSelectCategory(category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
+            {categories.map((category) => {
+              const visual = getCategoryImage(category.name);
+              return (
+                <button
+                  type="button"
+                  key={category.id}
+                  className={
+                    selectedCategory === category.id ? "active" : ""
+                  }
+                  onClick={() => onSelectCategory(category.id)}
+                >
+                  <span className="bm-category-art">
+                    <img src={visual.image} alt={visual.alt} loading="lazy" />
+                  </span>
+                  <span className="bm-category-name">{category.name}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
