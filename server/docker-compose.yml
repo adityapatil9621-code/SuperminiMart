@@ -54,3 +54,4 @@ services:
 volumes:
   smm_postgres_data:
   smm_redis_data:
+  smm_elasticsearch_data:
