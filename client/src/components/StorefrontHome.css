@@ -3609,3 +3609,17 @@
     font-size: 12px !important;
   }
 }
+
+
+/* Remove the legacy ALL placeholder tile from photo-backed category cards. */
+.bm-category-tabs > .bm-category-card::before {
+  content: none !important;
+  display: none !important;
+}
+.bm-category-tabs > .bm-category-card::after {
+  content: none !important;
+  display: none !important;
+}
+.bm-category-tabs > .bm-category-card .bm-category-card-shade {
+  display: none !important;
+}
