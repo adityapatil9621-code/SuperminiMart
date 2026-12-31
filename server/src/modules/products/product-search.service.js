@@ -180,45 +180,53 @@ export async function rebuildProductIndex() {
 }
 
 export async function searchProductIds({ search, category, page, limit }) {
-  if (!enabled || !indexReady || !search) return null;
+  if (!enabled || !indexReady || !search?.trim()) return null;
 
   const normalized = search.trim().toUpperCase();
-  const result = await request(`/${INDEX}/_search`, {
-    method: "POST",
-    body: JSON.stringify({
-      from: (page - 1) * limit,
-      size: limit,
-      track_total_hits: true,
-      query: {
-        bool: {
-          should: [
-            { term: { sku: { value: normalized, boost: 100 } } },
-            { prefix: { sku: { value: normalized, boost: 20 } } },
-            {
-              multi_match: {
-                query: search,
-                fields: ["name^5", "brand^3", "categoryName^2", "description"],
-                type: "best_fields",
-                fuzziness: "AUTO"
-              }
-            }
-          ],
-          minimum_should_match: 1,
-          filter: [
-            { term: { isActive: true } },
-            { term: { categoryActive: true } },
-            ...(category ? [{ term: { categorySlug: category } }] : [])
-          ]
-        }
-      },
-      sort: [{ _score: "desc" }, { updatedAt: "desc" }]
-    })
-  });
+  const filters = [
+    { term: { isActive: true } },
+    { term: { categoryActive: true } },
+    ...(category ? [{ term: { categorySlug: category } }] : [])
+  ];
 
-  return {
-    ids: result.hits.hits.map((hit) => hit._id),
-    total: typeof result.hits.total === "number"
-      ? result.hits.total
-      : result.hits.total.value
-  };
+  async function runSearch(query) {
+    return request(`/${INDEX}/_search`, {
+      method: "POST",
+      body: JSON.stringify({
+        from: (page - 1) * limit,
+        size: limit,
+        track_total_hits: true,
+        query: { bool: { must: [query], filter: filters } },
+        sort: [{ _score: "desc" }, { updatedAt: "desc" }]
+      })
+    });
+  }
+
+  function toPage(result) {
+    return {
+      ids: result.hits.hits.map((hit) => hit._id),
+      total: typeof result.hits.total === "number"
+        ? result.hits.total
+        : result.hits.total.value
+    };
+  }
+
+  // SKU lookup has strict precedence. Never mix SKU hits with fuzzy text hits:
+  // an exact SKU returns only that product; a prefix returns only SKU-prefix matches.
+  const exactSku = await runSearch({ term: { sku: normalized } });
+  if (exactSku.hits.total.value > 0) return toPage(exactSku);
+
+  const skuPrefix = await runSearch({ prefix: { sku: normalized } });
+  if (skuPrefix.hits.total.value > 0) return toPage(skuPrefix);
+
+  // Only fall back to typo-tolerant product text search when no SKU matched.
+  const textResults = await runSearch({
+    multi_match: {
+      query: search.trim(),
+      fields: ["name^5", "brand^3", "categoryName^2", "description"],
+      type: "best_fields",
+      fuzziness: "AUTO"
+    }
+  });
+  return toPage(textResults);
 }
