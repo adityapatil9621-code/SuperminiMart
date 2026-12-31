@@ -1,5 +1,6 @@
 
 import { prisma } from "../../config/database.js";
+import { indexProduct } from "../products/product-search.service.js";
 
 const ALLOWED_UNITS = new Set([
   "piece",
@@ -341,7 +342,7 @@ export async function createAdminProduct(input) {
   // Validate all variants before writing to the database.
   validateProductVariants(input.variants);
 
-  return prisma.$transaction(async (tx) => {
+  const createdProduct = await prisma.$transaction(async (tx) => {
     const category = await tx.category.findFirst({
       where: {
         id: input.categoryId,
@@ -397,6 +398,11 @@ export async function createAdminProduct(input) {
 
     return product;
   });
+
+  indexProduct(createdProduct.id).catch((error) => {
+    console.error("Elasticsearch product indexing failed:", error.message);
+  });
+  return createdProduct;
 }
 
 export async function setProductActive(id, isActive) {
@@ -411,15 +417,15 @@ export async function setProductActive(id, isActive) {
     throw error;
   }
 
-  return prisma.product.update({
+  const updated = await prisma.product.update({
     where: { id },
     data: { isActive: Boolean(isActive) },
-    select: {
-      id: true,
-      name: true,
-      isActive: true,
-    },
+    select: { id: true, name: true, isActive: true },
   });
+  indexProduct(id).catch((error) => {
+    console.error("Elasticsearch product indexing failed:", error.message);
+  });
+  return updated;
 }
 
 export async function adjustInventory(
