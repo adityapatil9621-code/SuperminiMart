@@ -537,46 +537,6 @@ export default function StorefrontHome({
           </div>
         </section>
 
-        <section className="bm-category-section" id="bm-categories">
-          <div className="bm-heading-row">
-            <div>
-              <span className="bm-section-label">FIND YOUR FAVOURITES</span>
-              <h2>
-                SHOP BY <span>CATEGORY.</span>
-              </h2>
-            </div>
-          </div>
-
-          <div className="bm-category-tabs">
-            <button
-              type="button"
-              className={`bm-category-card ${!selectedCategory ? "active" : ""}`}
-              onClick={() => onSelectCategory("")}
-              style={{ "--category-image": 'url("/images/smm-indian-brands-hero.jpg")' }}
-            >
-              <span className="bm-category-card-shade" />
-              <span className="bm-category-name">ALL PRODUCTS</span>
-            </button>
-
-            {categories.map((category) => {
-              const visual = getCategoryImage(category.name);
-              return (
-                <button
-                  type="button"
-                  key={category.id}
-                  className={`bm-category-card ${selectedCategory === category.id ? "active" : ""}`}
-                  onClick={() => onSelectCategory(category.id)}
-                  style={{ "--category-image": `url("${visual.image}")` }}
-                  aria-label={`Shop ${category.name}`}
-                >
-                  <span className="bm-category-card-shade" />
-                  <span className="bm-category-name">{category.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         <section className="bm-deal-band" id="bm-deals">
           <div className="bm-deal-copy">
             <span className="bm-deal-eyebrow">
