@@ -2489,3 +2489,105 @@
   .bm-hero-copy h1 { font-size: clamp(38px, 11vw, 54px); }
   .bm-category-tabs { flex-wrap: nowrap; }
 }
+
+
+/* Brand-led red and yellow storefront palette */
+.bm-store {
+  --navy: #651018;
+  --green: #27834a;
+  --yellow: #ffdf24;
+  --red: #c8101e;
+}
+.bm-top-strip {
+  background: #8f0712;
+  color: #fff;
+}
+.bm-header {
+  background: rgba(200, 16, 30, .96);
+  color: #fff;
+  border-bottom-color: rgba(255,255,255,.18);
+}
+.bm-logo, .bm-main-nav a, .bm-account, .bm-search-trigger,
+.bm-menu-trigger { color: #fff; }
+.bm-logo-icon {
+  background: var(--yellow);
+  color: #a20b17;
+}
+.bm-cart {
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #8f0712;
+  border: 2px solid rgba(255,255,255,.82);
+  padding: 11px 19px;
+  box-shadow: 0 8px 20px rgba(50,0,0,.18);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+.bm-cart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(50,0,0,.25);
+}
+.bm-cart b {
+  border-radius: 999px;
+  background: #fff;
+  color: #b20d1a;
+}
+.bm-hero {
+  background: linear-gradient(125deg, #b90919 0%, #d71920 56%, #f1a900 100%);
+  color: #fff;
+}
+.bm-hero-copy h1 span { color: var(--yellow); }
+.bm-hero-kicker span { background: var(--yellow); }
+.bm-hero-cta {
+  background: var(--yellow);
+  color: #9e0a16;
+  border-color: rgba(255,255,255,.6);
+  border-radius: 999px;
+}
+.bm-hero-visual {
+  background: #ffdf24;
+  border-radius: 48% 0 0 48% / 58% 0 0 58%;
+  overflow: hidden;
+}
+.bm-hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: none;
+}
+.bm-hero-stamp {
+  background: var(--yellow);
+  color: #8f0712;
+  border-radius: 50%;
+}
+.bm-service-bar {
+  background: rgba(255,223,36,.96);
+  color: #8f0712;
+}
+.bm-category-tabs button.active {
+  background: #c8101e;
+  border-color: #c8101e;
+}
+.bm-deal-band {
+  background: linear-gradient(130deg, #a90917 0%, #d71920 100%);
+}
+.bm-deal-eyebrow, .bm-deal-copy h2 em, .bm-deal-proof b {
+  color: var(--yellow);
+}
+.bm-deal-cta {
+  background: var(--yellow);
+  color: #970b16 !important;
+  border-color: rgba(255,255,255,.4);
+  border-radius: 999px;
+}
+.bm-add-button {
+  background: #c8101e;
+  border-radius: 999px;
+}
+.bm-quantity {
+  border-radius: 999px;
+}
+@media (max-width: 700px) {
+  .bm-hero-visual { border-radius: 24px; }
+  .bm-cart { padding: 9px 13px; }
+}
