@@ -1,4 +1,5 @@
 import { prisma } from "../../config/database.js";
+import { searchProductIds } from "./product-search.service.js";
 
 const productSelect = {
   id: true,
@@ -106,17 +107,40 @@ export async function getProducts({
     ];
   }
 
-  const [products, total] = await prisma.$transaction([
-    prisma.product.findMany({
-      where,
-      select: productSelect,
-      orderBy: buildOrderBy(sort),
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
+  let products;
+  let total;
 
-    prisma.product.count({ where }),
-  ]);
+  if (search) {
+    try {
+      const searchResult = await searchProductIds({ search, category, page, limit });
+      if (searchResult) {
+        total = searchResult.total;
+        const documents = searchResult.ids.length
+          ? await prisma.product.findMany({
+              where: { ...where, id: { in: searchResult.ids } },
+              select: productSelect,
+            })
+          : [];
+        const byId = new Map(documents.map((product) => [product.id, product]));
+        products = searchResult.ids.map((id) => byId.get(id)).filter(Boolean);
+      }
+    } catch (error) {
+      console.error("Elasticsearch product search failed; using PostgreSQL fallback:", error.message);
+    }
+  }
+
+  if (!products) {
+    [products, total] = await prisma.$transaction([
+      prisma.product.findMany({
+        where,
+        select: productSelect,
+        orderBy: buildOrderBy(sort),
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.product.count({ where }),
+    ]);
+  }
 
   return {
     products: products.map(addAvailableQuantity),
