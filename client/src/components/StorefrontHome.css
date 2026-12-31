@@ -3291,3 +3291,49 @@
     background: rgba(255,255,255,.88);
   }
 }
+
+
+/* Supplied brand imagery: make the hero artwork visible and polished. */
+.bm-hero-visual {
+  position: relative;
+  min-height: 430px;
+  background: #f2f7f4;
+  border: 8px solid rgba(255,255,255,.9);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(24,49,36,.13), inset 0 1px rgba(255,255,255,.95);
+}
+.bm-hero-visual > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 430px;
+  object-fit: cover;
+  object-position: center;
+}
+.bm-hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 38% 0 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 15%, rgba(17,37,27,.18) 100%);
+}
+.bm-hero-stamp, .bm-hero-caption { z-index: 2; }
+.bm-deal-gallery-main img { object-fit: contain; background: #0754a4; }
+.bm-deal-gallery-card img { object-fit: cover; }
+.bm-deal-gallery-main {
+  background: #0754a4;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.bm-deal-gallery-card-top { background: #f7f0e8; }
+.bm-deal-gallery-card-bottom { background: #fff7df; }
+.bm-deal-gallery-card-top img { object-position: center; }
+.bm-deal-gallery-card-bottom img { object-position: center; }
+.bm-deal-gallery-card span {
+  color: #fff;
+  background: rgba(27,48,38,.84);
+}
+@media (max-width: 700px) {
+  .bm-hero-visual, .bm-hero-visual > img { min-height: 260px; }
+}
