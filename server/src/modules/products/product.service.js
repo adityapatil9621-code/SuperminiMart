@@ -73,12 +73,14 @@ export async function getProducts({
   category,
   sort,
 }) {
-  const where = {
+  const baseWhere = {
     isActive: true,
     category: {
       isActive: true,
     },
   };
+
+  const where = { ...baseWhere };
 
   if (category) {
     where.category.slug = category;
@@ -117,7 +119,7 @@ export async function getProducts({
         total = searchResult.total;
         const documents = searchResult.ids.length
           ? await prisma.product.findMany({
-              where: { ...where, id: { in: searchResult.ids } },
+              where: { ...baseWhere, id: { in: searchResult.ids } },
               select: productSelect,
             })
           : [];
