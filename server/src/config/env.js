@@ -17,6 +17,10 @@ const envSchema = z
     DATABASE_URL: z.string().min(1),
     REDIS_URL: z.string().min(1),
 
+    ELASTICSEARCH_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ELASTICSEARCH_URL: z.string().url().optional(),
+    ELASTICSEARCH_API_KEY: z.string().optional(),
+
     FIREBASE_PROJECT_ID: z.string().min(1),
     CLOUDINARY_CLOUD_NAME: z.string().min(1),
     CLOUDINARY_API_KEY: z.string().min(1),
