@@ -111,7 +111,10 @@ export async function rebuildProductIndex() {
       take: batchSize,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
       orderBy: { id: "asc" },
-      include: { category: { select: { name: true, slug: true, isActive: true } } }
+      include: {
+        category: { select: { name: true, slug: true, isActive: true } },
+        variants: { select: { sku: true } }
+      }
     });
     if (!products.length) break;
     const body = products.flatMap((product) => [
