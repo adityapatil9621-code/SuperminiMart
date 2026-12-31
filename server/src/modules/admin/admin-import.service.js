@@ -1,7 +1,7 @@
 
 import crypto from "node:crypto";
 import { prisma } from "../../config/database.js";
-import { indexProduct } from "../products/product-search.service.js";
+import { enqueueProductIndex } from "../products/product-search.service.js";
 
 const ALLOWED_UNITS = new Set([
   "piece", "kg", "g", "litre", "ml",
@@ -344,13 +344,11 @@ export async function commitImport(token) {
             },
           },
         });
+        await enqueueProductIndex(tx, createdProduct.id);
         return createdProduct.id;
       });
 
       imported++;
-      indexProduct(createdProductId).catch((error) => {
-        console.error("Elasticsearch bulk-import indexing failed:", error.message);
-      });
     } catch (error) {
       failures.push({
         row: item.row,
