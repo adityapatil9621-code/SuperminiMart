@@ -5,6 +5,7 @@ import { env } from "../../config/env.js";
 import { sendPushToUser } from "./push.service.js";
 import { buildOrderNotification } from "./notification.service.js";
 import { sendWhatsAppTemplate } from "./whatsapp.service.js";
+import { processProductIndexEvent } from "../products/product-search.service.js";
 
 const POLL_INTERVAL_MS = 2000;
 const LEASE_DURATION_MS = 2 * 60 * 1000;
@@ -394,6 +395,13 @@ async function processEvent(event) {
         await processWhatsAppEvent(event);
         break;
 
+      case "PRODUCT_INDEX_UPSERT":
+      case "PRODUCT_INDEX_REBUILD":
+        await processProductIndexEvent(event);
+        await markCompleted(event.id);
+        logger.info({ eventId: event.id, eventType: event.eventType }, "Product index outbox event processed");
+        break;
+
       default:
         throw new Error(
           `Unsupported outbox event type: ${event.eventType}`
@@ -428,8 +436,18 @@ async function processEvent(event) {
  */
 async function runWorker() {
   logger.info("Notification outbox worker started");
+  let lastReconciliationAt = Date.now();
 
   while (running) {
+    if (Date.now() - lastReconciliationAt >= 6 * 60 * 60 * 1000) {
+      try {
+        const { enqueueProductIndexRebuild } = await import("../products/product-search.service.js");
+        await enqueueProductIndexRebuild("six-hour-reconciliation");
+        lastReconciliationAt = Date.now();
+      } catch (error) {
+        logger.error({ err: error }, "Could not enqueue product index reconciliation");
+      }
+    }
     try {
       const event = await claimNextEvent();
 
