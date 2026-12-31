@@ -3709,3 +3709,29 @@
     font-size: 12px !important;
   }
 }
+
+
+/* Category layout: exactly four cards per row, two rows on desktop. */
+.bm-category-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 24px !important;
+  align-items: stretch;
+}
+.bm-category-tabs > .bm-category-card {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 900px) {
+  .bm-category-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+@media (max-width: 640px) {
+  .bm-category-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
