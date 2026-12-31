@@ -36,6 +36,14 @@ function extractList(response) {
   return [];
 }
 
+const EXCLUDED_CATEGORY_TERMS = ["fruit", "vegetable", "veggies", "produce"];
+
+function isExcludedCategory(category) {
+  const name = String(category?.name || "").toLowerCase();
+  const slug = String(category?.slug || "").toLowerCase();
+  return EXCLUDED_CATEGORY_TERMS.some((term) => name.includes(term) || slug.includes(term));
+}
+
 function availableStock(variant) {
   return Math.max(
     0,
@@ -44,9 +52,7 @@ function availableStock(variant) {
 }
 
 const CATEGORY_IMAGES = [
-  { match: ["fruit"], image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=240&q=85", alt: "Fresh assorted fruits" },
-  { match: ["vegetable", "veg"], image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=85", alt: "Fresh vegetables" },
-  { match: ["dairy", "egg", "milk"], image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=240&q=85", alt: "Milk and dairy products" },
+    { match: ["dairy", "egg", "milk"], image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=240&q=85", alt: "Milk and dairy products" },
   { match: ["bakery", "bread"], image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=85", alt: "Fresh bakery bread" },
   { match: ["snack"], image: "https://images.unsplash.com/photo-1621939514649-280e2aa6f0e7?auto=format&fit=crop&w=240&q=85", alt: "Assorted snacks" },
   { match: ["beverage", "drink", "juice"], image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=240&q=85", alt: "Refreshing beverages" },
@@ -263,7 +269,7 @@ export default function StorefrontHome({
     async function loadCategories() {
       try {
         const response = await api.get("/categories");
-        if (active) setCategories(extractList(response));
+        if (active) setCategories(extractList(response).filter((category) => !isExcludedCategory(category)));
       } catch (error) {
         if (!active) return;
         console.error("Category loading failed:", error);
@@ -301,7 +307,7 @@ export default function StorefrontHome({
         });
 
         if (requestVersion !== productRequestVersion.current) return;
-        setProducts(extractList(response));
+        setProducts(extractList(response).filter((product) => !isExcludedCategory(product.category)));
         setPage(1);
         setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
       } catch (error) {
@@ -349,7 +355,7 @@ export default function StorefrontHome({
       if (requestVersion !== productRequestVersion.current) return;
       setProducts((current) => [
         ...current,
-        ...extractList(response),
+        ...extractList(response).filter((product) => !isExcludedCategory(product.category)),
       ]);
       setPage(nextPage);
       setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
@@ -483,19 +489,18 @@ export default function StorefrontHome({
             </div>
 
             <h1>
-              BIG ON
+              EVERYDAY
               <br />
-              <span>FRESH.</span>
+              <span>ESSENTIALS.</span>
               <br />
-              BIG ON
+              BETTER
               <br />
-              SAVINGS.
+              VALUE.
             </h1>
 
             <p>
               Stock up on the things you love.
-              Everyday essentials, great value and
-              convenient shopping — all in one place.
+              From dairy and bakery to snacks, beverages and pantry staples — shop the things your home needs, all in one place.
             </p>
 
             <a href="#bm-shop" className="bm-hero-cta">
@@ -503,7 +508,7 @@ export default function StorefrontHome({
             </a>
 
             <div className="bm-hero-footnote">
-              <span>GOOD FOOD.</span>
+              <span>GOOD FINDS.</span>
               <span>GOOD PRICES.</span>
               <span>GOOD DAY.</span>
             </div>
@@ -512,13 +517,13 @@ export default function StorefrontHome({
           <div className="bm-hero-visual">
             <img
               src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85"
-              alt="Fresh groceries and vegetables"
+              alt="Everyday grocery essentials and pantry products"
             />
 
             <div className="bm-hero-stamp">
-              <span>FRESH</span>
-              <strong>EVERY</strong>
-              <span>DAY!</span>
+              <span>GOOD</span>
+              <strong>VALUE</strong>
+              <span>DAILY!</span>
             </div>
 
             <div className="bm-hero-caption">
@@ -604,38 +609,37 @@ export default function StorefrontHome({
               <em>LESS ON YOUR BILL.</em>
             </h2>
             <p>
-              Your everyday essentials, fresh picks and pantry favourites —
-              all in one easy shop.
+              Stock up on trusted household essentials, tasty snacks and pantry favourites at everyday value.
             </p>
             <a href="#bm-shop" className="bm-deal-cta">
               EXPLORE THE COLLECTION <ArrowRight size={18} />
             </a>
             <div className="bm-deal-proof">
-              <span><b>01</b> FRESH PICKS</span>
+              <span><b>01</b> DAILY ESSENTIALS</span>
               <span><b>02</b> SMART VALUE</span>
             </div>
           </div>
 
-          <div className="bm-deal-gallery" aria-label="Fresh groceries and everyday essentials">
+          <div className="bm-deal-gallery" aria-label="Everyday grocery essentials">
             <div className="bm-deal-gallery-main">
               <img
                 src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=88"
-                alt="Fresh colourful produce at a grocery market"
+                alt="A selection of everyday grocery and pantry essentials"
                 loading="lazy"
               />
             </div>
             <div className="bm-deal-gallery-card bm-deal-gallery-card-top">
               <img
-                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=520&q=85"
-                alt="Fresh green vegetables"
+                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=520&q=85"
+                alt="Everyday bakery and packaged grocery essentials"
                 loading="lazy"
               />
-              <span>FRESH EVERY DAY</span>
+              <span>BAKERY FAVOURITES</span>
             </div>
             <div className="bm-deal-gallery-card bm-deal-gallery-card-bottom">
               <img
                 src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=520&q=85"
-                alt="Rice and pantry grains"
+                alt="Rice and pantry staples"
                 loading="lazy"
               />
               <span>PANTRY FAVOURITES</span>
