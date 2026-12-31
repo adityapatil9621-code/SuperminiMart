@@ -516,7 +516,7 @@ export default function StorefrontHome({
 
           <div className="bm-hero-visual">
             <img
-              src="/images/smm-indian-brands-hero.jpg"
+              src="/images/smm-surf-excel.jpg"
               alt="Assorted packaged Indian grocery brands and household essentials"
             />
 
