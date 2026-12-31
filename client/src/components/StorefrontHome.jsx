@@ -507,11 +507,6 @@ export default function StorefrontHome({
               START SHOPPING <ArrowUpRight size={18} />
             </a>
 
-            <div className="bm-hero-footnote">
-              <span>GOOD FINDS.</span>
-              <span>GOOD PRICES.</span>
-              <span>GOOD DAY.</span>
-            </div>
           </div>
 
           <div className="bm-hero-visual">
@@ -520,16 +515,10 @@ export default function StorefrontHome({
               alt="Assorted packaged Indian grocery brands and household essentials"
             />
 
-            <div className="bm-hero-stamp">
-              <span>GOOD</span>
-              <strong>VALUE</strong>
-              <span>DAILY!</span>
-            </div>
-
-            <div className="bm-hero-caption">
-              <span>TRUSTED INDIAN BRANDS. EVERYDAY VALUE.</span>
+            <a href="#bm-shop" className="bm-hero-caption" aria-label="Shop now">
+              <span>SHOP NOW</span>
               <ArrowUpRight size={19} />
-            </div>
+            </a>
           </div>
         </section>
 
