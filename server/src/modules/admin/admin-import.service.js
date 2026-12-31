@@ -1,6 +1,7 @@
 
 import crypto from "node:crypto";
 import { prisma } from "../../config/database.js";
+import { indexProduct } from "../products/product-search.service.js";
 
 const ALLOWED_UNITS = new Set([
   "piece", "kg", "g", "litre", "ml",
@@ -306,7 +307,7 @@ export async function commitImport(token) {
 
   for (const item of latest.valid) {
     try {
-      await prisma.$transaction(async (tx) => {
+      const createdProductId = await prisma.$transaction(async (tx) => {
         const category = await tx.category.findUnique({
           where: { id: item.categoryId },
           select: { id: true, isActive: true },
@@ -324,7 +325,7 @@ export async function commitImport(token) {
 
         const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
 
-        await tx.product.create({
+        const createdProduct = await tx.product.create({
           data: {
             name: item.productName,
             slug,
@@ -343,9 +344,13 @@ export async function commitImport(token) {
             },
           },
         });
+        return createdProduct.id;
       });
 
       imported++;
+      indexProduct(createdProductId).catch((error) => {
+        console.error("Elasticsearch bulk-import indexing failed:", error.message);
+      });
     } catch (error) {
       failures.push({
         row: item.row,
