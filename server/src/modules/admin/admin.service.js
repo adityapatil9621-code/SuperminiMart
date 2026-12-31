@@ -1,6 +1,6 @@
 
 import { prisma } from "../../config/database.js";
-import { indexProduct } from "../products/product-search.service.js";
+import { enqueueProductIndex } from "../products/product-search.service.js";
 
 const ALLOWED_UNITS = new Set([
   "piece",
@@ -396,12 +396,10 @@ export async function createAdminProduct(input) {
       },
     });
 
+    await enqueueProductIndex(tx, product.id);
     return product;
   });
 
-  indexProduct(createdProduct.id).catch((error) => {
-    console.error("Elasticsearch product indexing failed:", error.message);
-  });
   return createdProduct;
 }
 
@@ -417,15 +415,15 @@ export async function setProductActive(id, isActive) {
     throw error;
   }
 
-  const updated = await prisma.product.update({
-    where: { id },
-    data: { isActive: Boolean(isActive) },
-    select: { id: true, name: true, isActive: true },
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.product.update({
+      where: { id },
+      data: { isActive: Boolean(isActive) },
+      select: { id: true, name: true, isActive: true },
+    });
+    await enqueueProductIndex(tx, id);
+    return updated;
   });
-  indexProduct(id).catch((error) => {
-    console.error("Elasticsearch product indexing failed:", error.message);
-  });
-  return updated;
 }
 
 export async function adjustInventory(
