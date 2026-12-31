@@ -32,6 +32,7 @@ export async function initializeProductIndex() {
   try {
     await request(`/${INDEX}`, { method: "PUT", body: JSON.stringify({
       settings: {
+        index: { max_ngram_diff: 18 },
         analysis: {
           analyzer: {
             product_search: {
