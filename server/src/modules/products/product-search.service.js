@@ -4,6 +4,7 @@ import { logger } from "../../shared/logger.js";
 
 const INDEX = "smm-products";
 const enabled = env.ELASTICSEARCH_ENABLED && Boolean(env.ELASTICSEARCH_URL);
+let indexReady = false;
 
 function endpoint(path) {
   return `${env.ELASTICSEARCH_URL.replace(/\/$/, "")}${path}`;
@@ -123,12 +124,13 @@ export async function rebuildProductIndex() {
     if (products.length < batchSize) break;
   }
   await request(`/${INDEX}/_refresh`, { method: "POST" });
+  indexReady = true;
   logger.info({ indexed }, "Elasticsearch product index rebuilt");
   return { indexed };
 }
 
 export async function searchProductIds({ search, category, page, limit }) {
-  if (!enabled || !search) return null;
+  if (!enabled || !indexReady || !search) return null;
   const result = await request(`/${INDEX}/_search`, {
     method: "POST",
     body: JSON.stringify({
