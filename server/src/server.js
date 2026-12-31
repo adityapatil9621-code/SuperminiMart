@@ -3,6 +3,7 @@ import http from "node:http";
 
 import app from "./app.js";
 import { env } from "./config/env.js";
+import { rebuildProductIndex } from "./modules/products/product-search.service.js";
 import { logger } from "./shared/logger.js";
 
 import {
@@ -29,6 +30,12 @@ async function startServer() {
     await connectDatabase();
     await connectRedis();
     startNotificationWorker();
+
+    if (env.ELASTICSEARCH_ENABLED) {
+      rebuildProductIndex().catch((error) => {
+        logger.error({ err: error }, "Initial Elasticsearch product indexing failed; PostgreSQL search fallback remains active");
+      });
+    }
 
     server.listen(env.PORT, () => {
       logger.info(`Super Mini Mart API running on port ${env.PORT}`);
