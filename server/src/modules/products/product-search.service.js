@@ -54,6 +54,7 @@ export async function initializeProductIndex() {
         categorySlug: { type: "keyword" },
         isActive: { type: "boolean" },
         categoryActive: { type: "boolean" },
+        sku: { type: "text", analyzer: "product_search", search_analyzer: "product_search_query" },
         isFeatured: { type: "boolean" },
         updatedAt: { type: "date" }
       } }
@@ -74,6 +75,7 @@ function toDocument(product) {
     categorySlug: product.category?.slug || "",
     isActive: product.isActive,
     categoryActive: product.category?.isActive ?? false,
+    sku: (product.variants || []).map((variant) => variant.sku).join(" "),
     isFeatured: product.isFeatured,
     updatedAt: product.updatedAt
   };
@@ -83,7 +85,10 @@ export async function indexProduct(productId) {
   if (!enabled) return;
   const product = await prisma.product.findUnique({
     where: { id: productId },
-    include: { category: { select: { name: true, slug: true, isActive: true } } }
+    include: {
+      category: { select: { name: true, slug: true, isActive: true } },
+      variants: { select: { sku: true } }
+    }
   });
   if (!product) {
     await request(`/${INDEX}/_doc/${encodeURIComponent(productId)}`, { method: "DELETE" }).catch(() => {});
@@ -141,7 +146,7 @@ export async function searchProductIds({ search, category, page, limit }) {
         bool: {
           must: [{ multi_match: {
             query: search,
-            fields: ["name^5", "brand^3", "categoryName^2", "description"],
+            fields: ["name^5", "sku^4", "brand^3", "categoryName^2", "description"],
             type: "best_fields",
             fuzziness: "AUTO"
           } }],
