@@ -790,3 +790,94 @@ button { cursor: pointer; }
   color: var(--green);
   font-size: 19px;
 }
+
+
+/* Super Mini Mart customer design system — warm, confident neighbourhood retail. */
+:root {
+  --smm-ink: #203044; --smm-ink-soft: #536274; --smm-green: #16834a;
+  --smm-green-deep: #0f6639; --smm-green-tint: #edf6ef; --smm-yellow: #f6cf4d;
+  --smm-paper: #fbfcfa; --smm-surface: #fff; --smm-line: #e7ece7;
+  --smm-shadow: 0 14px 38px rgba(31,49,39,.07); --smm-radius: 20px;
+}
+body {
+  color: var(--smm-ink);
+  background: radial-gradient(ellipse at 8% 8%,rgba(246,207,77,.10),transparent 28rem),
+    radial-gradient(ellipse at 92% 22%,rgba(22,131,74,.07),transparent 34rem),var(--smm-paper);
+}
+.site-header {
+  position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92);
+  border-bottom: 1px solid rgba(224,232,225,.9); box-shadow: 0 6px 24px rgba(31,49,39,.045);
+  -webkit-backdrop-filter: blur(18px) saturate(145%); backdrop-filter: blur(18px) saturate(145%);
+}
+.top-strip { background: var(--smm-ink); color: rgba(255,255,255,.88); font-size: 11px; letter-spacing: .02em; }
+.header-main { min-height: 78px; gap: 24px; }
+.brand-mark { background: linear-gradient(145deg,#1a9658,#0f6639); border-radius: 14px; box-shadow: 0 7px 16px rgba(22,131,74,.18); }
+.brand strong { color: var(--smm-ink); font-size: 17px; font-weight: 800; }
+.brand small { color: #7b8a80; letter-spacing: 1.5px; }
+.location { color: var(--smm-green); }
+.search-box {
+  height: 48px; max-width: 520px; background: #f5f8f5; border: 1px solid #e6ece7;
+  border-radius: 15px; transition: border-color .2s,box-shadow .2s,background .2s;
+}
+.search-box:focus-within { background: #fff; border-color: rgba(22,131,74,.5); box-shadow: 0 0 0 4px rgba(22,131,74,.08); }
+.search-box input { color: var(--smm-ink); font-size: 13px; }
+.cart-button { padding: 12px 16px; border-radius: 14px; background: var(--smm-green); box-shadow: 0 7px 16px rgba(22,131,74,.15); }
+.cart-button:hover { background: var(--smm-green-deep); transform: translateY(-1px); }
+.cart-button b { color: var(--smm-green-deep); }
+.nav-bar { border-color: var(--smm-line); background: rgba(255,255,255,.7); }
+.nav-inner { min-height: 44px; gap: 30px; }
+.nav-inner a { color: #5d6b62; font-size: 12px; font-weight: 700; transition: color .2s; }
+.nav-inner a:hover { color: var(--smm-green); }
+.cart-page,.checkout-page,.profile-page,.addresses-page,.order-details-page { background: transparent; color: var(--smm-ink); }
+.cart-page,.profile-page,.addresses-page { padding-top: 36px; }
+.cart-heading h1,.checkout-heading h1,.checkout-success h1,.profile-heading h1,.addresses-heading h1 {
+  color: var(--smm-ink); font-family: "DM Sans",sans-serif; font-weight: 800; letter-spacing: -.045em;
+}
+.cart-heading h1 { font-size: clamp(30px,3.5vw,40px); }
+.checkout-heading h1,.checkout-success h1 { font-family: "DM Sans",sans-serif; letter-spacing: -.04em; }
+.profile-heading h1,.addresses-heading h1 { letter-spacing: -.04em; }
+.cart-heading p,.checkout-heading p,.profile-heading>div>p:last-child,.addresses-heading>div>p:last-child { color: var(--smm-ink-soft); }
+.cart-layout,.checkout-layout,.profile-layout { gap: 20px; }
+.cart-item,.checkout-section,.checkout-summary,.profile-sidebar,.profile-card,.profile-info-card,
+.address-form-card,.address-card,.addresses-empty,.order-details-header,.order-details-card {
+  border: 1px solid var(--smm-line); border-radius: var(--smm-radius); background: rgba(255,255,255,.92); box-shadow: var(--smm-shadow);
+}
+.cart-item { padding: 18px; }
+.cart-item-image { border-radius: 14px; background: #f3f6f1; }
+.checkout-section,.checkout-summary { padding: 24px; }
+.checkout-section-heading h2,.checkout-summary h2,.addresses-toolbar h2,.address-form-heading h2 {
+  color: var(--smm-ink); font-family: "DM Sans",sans-serif; font-weight: 800; letter-spacing: -.025em;
+}
+.checkout-choice,.checkout-address,.checkout-payment-option { border-radius: 14px; border-color: var(--smm-line); transition: border-color .2s,background .2s,transform .2s; }
+.checkout-choice:hover,.checkout-address:hover,.checkout-payment-option:hover { border-color: rgba(22,131,74,.45); transform: translateY(-1px); }
+.checkout-choice.selected,.checkout-address.selected,.checkout-payment-option.selected { border-color: var(--smm-green); background: var(--smm-green-tint); }
+.primary-button,.address-primary-button,.checkout-primary-button {
+  border-radius: 13px; background: var(--smm-green); font-weight: 750; box-shadow: 0 8px 18px rgba(22,131,74,.14);
+}
+.primary-button:hover,.address-primary-button:hover,.checkout-primary-button:hover { background: var(--smm-green-deep); }
+.cart-clear,.profile-back-button,.addresses-back-button,.address-cancel-button { border-radius: 12px; border-color: var(--smm-line); color: var(--smm-ink-soft); }
+.cart-quantity { border-radius: 11px; }
+.cart-quantity button { border-radius: 8px; background: var(--smm-green-tint); }
+.profile-sidebar,.profile-card { padding: 24px; }
+.profile-avatar { background: var(--smm-green-tint); color: var(--smm-green); }
+.profile-nav-item { border-radius: 11px; }
+.profile-nav-item.active { background: var(--smm-green-tint); color: var(--smm-green-deep); }
+.address-primary-button { padding: 13px 18px; }
+.address-form-card,.address-card,.addresses-empty,.order-details-header,.order-details-card { padding: 24px; }
+.order-details-header h1,.order-section-heading h2,.order-details-card>h2 { color: var(--smm-ink); font-family: "DM Sans",sans-serif; letter-spacing: -.025em; }
+.order-back-link,.cart-back,.checkout-back { color: var(--smm-green); }
+input,select,textarea { accent-color: var(--smm-green); }
+:focus-visible { outline: 3px solid rgba(22,131,74,.35); outline-offset: 2px; }
+@media (max-width:760px) {
+  .top-strip { display:none; }
+  .header-main { min-height:68px; gap:12px; flex-wrap:wrap; padding-top:10px; padding-bottom:10px; }
+  .location { display:none; }
+  .search-box { order:3; flex-basis:100%; max-width:none; }
+  .header-actions { margin-left:auto; }
+  .nav-inner { gap:18px; overflow-x:auto; white-space:nowrap; }
+  .cart-layout,.checkout-layout,.profile-layout { grid-template-columns:1fr; }
+  .cart-page,.profile-page,.addresses-page { padding-top:24px; }
+  .cart-item { align-items:flex-start; gap:12px; padding:12px; }
+  .cart-item-image { width:76px; height:76px; }
+  .checkout-section,.checkout-summary,.profile-card,.address-form-card,.address-card { padding:18px; border-radius:16px; }
+}
