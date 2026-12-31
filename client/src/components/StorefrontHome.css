@@ -3855,3 +3855,25 @@
   .bm-store .bm-product-details { padding: 12px; }
   .bm-store .bm-product-details h3 { font-size: 14px !important; }
 }
+
+
+/* Tighten vertical rhythm between homepage sections and content panels. */
+.bm-service-bar {
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
+}
+.bm-deal-band {
+  margin-top: 24px !important;
+}
+.bm-products-section {
+  margin-top: 24px !important;
+}
+.bm-last-call {
+  margin-top: 24px !important;
+}
+@media (max-width: 700px) {
+  .bm-service-bar { margin-top: 8px !important; }
+  .bm-deal-band,
+  .bm-products-section,
+  .bm-last-call { margin-top: 16px !important; }
+}
