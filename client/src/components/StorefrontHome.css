@@ -2448,3 +2448,44 @@
     transition: none !important;
   }
 }
+
+
+/* Storefront refresh: essentials-led editorial home page */
+.bm-hero {
+  background: linear-gradient(118deg, #14263f 0%, #1d3c54 58%, #315b50 100%);
+}
+.bm-hero-copy h1 {
+  max-width: 10ch;
+  font-size: clamp(42px, 5.1vw, 72px);
+  letter-spacing: -.055em;
+}
+.bm-hero-copy h1 span { color: var(--yellow, #ffdc39); }
+.bm-hero-visual img {
+  object-position: center;
+  filter: saturate(.82) contrast(1.04);
+}
+.bm-hero-stamp {
+  background: rgba(255,220,57,.94);
+  color: var(--navy, #172b45);
+}
+.bm-category-section { padding-bottom: 12px; }
+.bm-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.bm-products-section { scroll-margin-top: 96px; }
+.bm-deal-band {
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(63,111,89,.28), transparent 42%),
+    linear-gradient(130deg, #14263f 0%, #203b50 100%);
+}
+.bm-deal-gallery-main img { filter: saturate(.78); }
+.bm-top-strip { letter-spacing: .09em; }
+.bm-product-card { overflow: hidden; }
+.bm-product-photo img { transition: transform 650ms cubic-bezier(.2,.75,.25,1); }
+.bm-product-card:hover .bm-product-photo img { transform: scale(1.045); }
+@media (max-width: 700px) {
+  .bm-hero-copy h1 { font-size: clamp(38px, 11vw, 54px); }
+  .bm-category-tabs { flex-wrap: nowrap; }
+}
