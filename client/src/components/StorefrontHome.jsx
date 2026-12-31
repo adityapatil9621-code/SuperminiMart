@@ -516,8 +516,8 @@ export default function StorefrontHome({
 
           <div className="bm-hero-visual">
             <img
-              src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85"
-              alt="Everyday grocery essentials and pantry products"
+              src="/images/smm-indian-brands-hero.png"
+              alt="Indian grocery favourites including Amul, Britannia, Parle, Maggi, Horlicks and Tata Salt"
             />
 
             <div className="bm-hero-stamp">
@@ -527,7 +527,7 @@ export default function StorefrontHome({
             </div>
 
             <div className="bm-hero-caption">
-              <span>THE GOOD STUFF STARTS HERE.</span>
+              <span>TRUSTED INDIAN BRANDS. EVERYDAY VALUE.</span>
               <ArrowUpRight size={19} />
             </div>
           </div>
