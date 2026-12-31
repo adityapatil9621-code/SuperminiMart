@@ -3,7 +3,7 @@ import http from "node:http";
 
 import app from "./app.js";
 import { env } from "./config/env.js";
-import { rebuildProductIndex } from "./modules/products/product-search.service.js";
+import { enqueueProductIndexRebuild } from "./modules/products/product-search.service.js";
 import { logger } from "./shared/logger.js";
 
 import {
@@ -32,9 +32,7 @@ async function startServer() {
     startNotificationWorker();
 
     if (env.ELASTICSEARCH_ENABLED) {
-      rebuildProductIndex().catch((error) => {
-        logger.error({ err: error }, "Initial Elasticsearch product indexing failed; PostgreSQL search fallback remains active");
-      });
+      await enqueueProductIndexRebuild("startup");
     }
 
     server.listen(env.PORT, () => {
