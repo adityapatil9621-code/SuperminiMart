@@ -593,7 +593,9 @@ export default function StorefrontHome({
 
         <section className="bm-deal-band" id="bm-deals">
           <div className="bm-deal-copy">
-            <span>THE EVERYDAY VALUE EDIT</span>
+            <span className="bm-deal-eyebrow">
+              <i aria-hidden="true" /> THE EVERYDAY VALUE EDIT
+            </span>
             <h2>
               MORE IN
               <br />
@@ -602,20 +604,48 @@ export default function StorefrontHome({
               <em>LESS ON YOUR BILL.</em>
             </h2>
             <p>
-              Explore the range and find your everyday favourites.
+              Your everyday essentials, fresh picks and pantry favourites —
+              all in one easy shop.
             </p>
-            <a href="#bm-shop">
-              FIND YOUR DEALS <ArrowRight size={17} />
+            <a href="#bm-shop" className="bm-deal-cta">
+              EXPLORE THE COLLECTION <ArrowRight size={18} />
             </a>
+            <div className="bm-deal-proof">
+              <span><b>01</b> FRESH PICKS</span>
+              <span><b>02</b> SMART VALUE</span>
+            </div>
           </div>
 
-          <div className="bm-deal-image">
-            <img
-              src="https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=1000&q=85"
-              alt="Grocery store shelves"
-              loading="lazy"
-            />
-            <span>SMART SHOPPING STARTS HERE</span>
+          <div className="bm-deal-gallery" aria-label="Fresh groceries and everyday essentials">
+            <div className="bm-deal-gallery-main">
+              <img
+                src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=88"
+                alt="Fresh colourful produce at a grocery market"
+                loading="lazy"
+              />
+            </div>
+            <div className="bm-deal-gallery-card bm-deal-gallery-card-top">
+              <img
+                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=520&q=85"
+                alt="Fresh green vegetables"
+                loading="lazy"
+              />
+              <span>FRESH EVERY DAY</span>
+            </div>
+            <div className="bm-deal-gallery-card bm-deal-gallery-card-bottom">
+              <img
+                src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=520&q=85"
+                alt="Rice and pantry grains"
+                loading="lazy"
+              />
+              <span>PANTRY FAVOURITES</span>
+            </div>
+            <div className="bm-deal-gallery-sticker">
+              <strong>GOOD</strong>
+              <span>FOOD</span>
+              <b>GOOD VALUE</b>
+            </div>
+            <span className="bm-deal-gallery-caption">SMART SHOPPING STARTS HERE</span>
           </div>
         </section>
 
