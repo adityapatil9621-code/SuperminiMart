@@ -3076,3 +3076,218 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* =========================================================
+   Super Mini Mart — cohesive Indian supermarket palette
+   Reference direction: clean value-retail, not brand imitation.
+   Green = shopping/action, navy = structure, yellow = highlights.
+   ========================================================= */
+.bm-store {
+  --bm-ink: #203044;
+  --bm-muted: #667487;
+  --bm-green: #16834a;
+  --bm-green-deep: #0f6639;
+  --bm-green-soft: #eaf5ee;
+  --bm-yellow: #f6cf4a;
+  --bm-yellow-soft: #fff8df;
+  --bm-red: #c51f32;
+  --bm-line: #e7ece8;
+  color: var(--bm-ink);
+  background:
+    radial-gradient(ellipse at 7% 18%, rgba(246,207,74,.12), transparent 27%),
+    radial-gradient(ellipse at 94% 38%, rgba(22,131,74,.09), transparent 30%),
+    #f7f9f7;
+}
+.bm-store::before {
+  background: radial-gradient(circle, rgba(246,207,74,.35), transparent 68%);
+  opacity: .32;
+}
+.bm-store::after {
+  background: radial-gradient(circle, rgba(22,131,74,.18), transparent 68%);
+  opacity: .28;
+}
+.bm-top-strip {
+  color: #536174;
+  background: rgba(255,255,255,.82);
+  border-bottom: 1px solid #e9eee9;
+}
+.bm-top-strip span:first-child { color: var(--bm-green); }
+.bm-header {
+  background: rgba(255,255,255,.9);
+  border-bottom: 1px solid #e7ece8;
+  box-shadow: 0 6px 22px rgba(31,55,42,.045);
+}
+.bm-logo, .bm-main-nav a, .bm-account, .bm-search-trigger, .bm-menu-trigger {
+  color: var(--bm-ink);
+}
+.bm-logo-icon {
+  background: linear-gradient(145deg, #188b50, #0f6639);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(15,102,57,.18);
+}
+.bm-main-nav a:hover, .bm-account:hover { color: var(--bm-green); }
+.bm-cart {
+  color: #24402f;
+  background: linear-gradient(135deg, #ffe889, var(--bm-yellow));
+  border: 1px solid #ebc94e;
+  box-shadow: 0 7px 18px rgba(154,119,18,.12), inset 0 1px rgba(255,255,255,.8);
+}
+.bm-cart b {
+  color: #fff;
+  background: var(--bm-green);
+}
+.bm-hero {
+  color: var(--bm-ink);
+  background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(250,253,250,.76));
+  border-color: rgba(255,255,255,.95);
+  box-shadow: 0 18px 48px rgba(35,57,44,.075), inset 0 1px #fff;
+}
+.bm-hero-kicker { color: var(--bm-green-deep); }
+.bm-hero-kicker span {
+  background: var(--bm-yellow);
+  box-shadow: 0 0 0 6px rgba(246,207,74,.16);
+}
+.bm-hero-copy h1 { color: var(--bm-ink); }
+.bm-hero-copy h1 span { color: var(--bm-green); }
+.bm-hero-copy p { color: var(--bm-muted); }
+.bm-hero-cta, .bm-deal-cta {
+  color: #fff !important;
+  background: linear-gradient(135deg, #188b50, #0f6639);
+  border: 1px solid rgba(15,102,57,.14);
+  box-shadow: 0 9px 22px rgba(15,102,57,.18);
+}
+.bm-hero-cta:hover, .bm-deal-cta:hover {
+  background: linear-gradient(135deg, #0f7542, #0b5932);
+}
+.bm-hero-footnote { color: #697789; }
+.bm-hero-visual {
+  background: #f1f6f1;
+  border-color: rgba(255,255,255,.88);
+}
+.bm-hero-stamp {
+  color: #28432e;
+  background: rgba(246,207,74,.94);
+  border-color: rgba(255,255,255,.85);
+}
+.bm-hero-caption {
+  background: rgba(25,48,37,.66);
+  border-color: rgba(255,255,255,.3);
+}
+.bm-service-bar {
+  color: var(--bm-ink);
+  background: rgba(255,255,255,.76);
+  border-color: rgba(255,255,255,.9);
+}
+.bm-service-bar svg { color: var(--bm-green); }
+.bm-category-section, .bm-products-section {
+  background: rgba(255,255,255,.78);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: 0 12px 36px rgba(35,57,44,.055);
+}
+.bm-section-label { color: var(--bm-green); }
+.bm-heading-row h2 { color: var(--bm-ink); }
+.bm-heading-row h2 span { color: var(--bm-green); }
+.bm-category-tabs button {
+  color: var(--bm-ink);
+  background: rgba(255,255,255,.88);
+  border-color: #e5ebe6;
+  box-shadow: 0 6px 16px rgba(35,57,44,.045), inset 0 1px #fff;
+}
+.bm-category-tabs button:hover {
+  color: var(--bm-green-deep);
+  border-color: rgba(22,131,74,.35);
+  box-shadow: 0 10px 22px rgba(35,57,44,.08);
+}
+.bm-category-tabs button.active {
+  color: var(--bm-green-deep);
+  background: var(--bm-green-soft);
+  border-color: rgba(22,131,74,.36);
+  box-shadow: 0 8px 18px rgba(22,131,74,.09);
+}
+.bm-category-art { background: #f1f6f1; }
+.bm-deal-band {
+  color: var(--bm-ink);
+  background: linear-gradient(130deg, rgba(255,255,255,.9), rgba(250,252,248,.78));
+  border-color: rgba(255,255,255,.96);
+  box-shadow: 0 18px 48px rgba(35,57,44,.075);
+}
+.bm-deal-copy h2 { color: var(--bm-ink); }
+.bm-deal-copy h2 em { color: var(--bm-green); }
+.bm-deal-copy p, .bm-deal-proof { color: var(--bm-muted); }
+.bm-deal-eyebrow, .bm-deal-proof b { color: var(--bm-green); }
+.bm-deal-eyebrow i {
+  background: var(--bm-yellow);
+  box-shadow: 0 0 0 6px rgba(246,207,74,.18);
+}
+.bm-deal-cta { border-radius: 16px; }
+.bm-deal-gallery {
+  background: rgba(238,246,239,.7);
+  border-color: rgba(255,255,255,.95);
+}
+.bm-deal-gallery-card span {
+  background: rgba(23,48,36,.82);
+}
+.bm-deal-gallery-sticker {
+  color: #24402f;
+  background: var(--bm-yellow);
+}
+.bm-products-search {
+  background: rgba(255,255,255,.9);
+  border-color: #e3eae4;
+}
+.bm-clear-filter { color: var(--bm-green); }
+.bm-product-card {
+  background: rgba(255,255,255,.94);
+  border-color: #e7ece8;
+  box-shadow: 0 8px 24px rgba(35,57,44,.05), inset 0 1px #fff;
+}
+.bm-product-card:hover {
+  box-shadow: 0 16px 34px rgba(35,57,44,.095);
+}
+.bm-product-category { color: #748174; }
+.bm-product-prices strong { color: var(--bm-green-deep); }
+.bm-product-discount {
+  color: #5d4810;
+  background: var(--bm-yellow);
+}
+.bm-product-featured {
+  color: #fff;
+  background: var(--bm-green);
+}
+.bm-add-button, .bm-load-more {
+  color: #fff;
+  background: var(--bm-green);
+  border-color: var(--bm-green);
+  border-radius: 14px;
+}
+.bm-add-button:hover, .bm-load-more:hover {
+  background: var(--bm-green-deep);
+}
+.bm-quantity {
+  color: var(--bm-green-deep);
+  background: var(--bm-green-soft);
+  border-color: #cfe5d5;
+}
+.bm-last-call {
+  color: var(--bm-ink);
+  background: rgba(255,255,255,.8);
+  border-color: rgba(255,255,255,.95);
+}
+.bm-last-call h2 { color: var(--bm-ink); }
+.bm-footer {
+  color: rgba(255,255,255,.82);
+  background: #174d35;
+}
+.bm-footer-logo { color: #fff; }
+.bm-footer a { color: rgba(255,255,255,.86); }
+.bm-floating-cart {
+  background: rgba(23,77,53,.88);
+  border-color: rgba(255,255,255,.4);
+  box-shadow: 0 18px 48px rgba(23,77,53,.22), inset 0 1px rgba(255,255,255,.2);
+}
+@media (max-width: 700px) {
+  .bm-hero, .bm-category-section, .bm-products-section, .bm-deal-band {
+    background: rgba(255,255,255,.88);
+  }
+}
