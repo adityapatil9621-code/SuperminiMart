@@ -2591,3 +2591,148 @@
   .bm-hero-visual { border-radius: 24px; }
   .bm-cart { padding: 9px 13px; }
 }
+
+
+/* Balanced storefront palette: white canvas, red structure, yellow accents */
+.bm-store {
+  background: #ffffff;
+  color: #242424;
+  --surface: #ffffff;
+  --surface-soft: #fffaf0;
+  --text-main: #242424;
+  --text-muted: #6b7280;
+  --red: #c8101e;
+  --yellow: #ffdf24;
+}
+.bm-top-strip {
+  background: #fff8e5;
+  color: #8f0712;
+  border-bottom: 1px solid #f2e8cc;
+}
+.bm-header {
+  background: #ffffff;
+  color: #222222;
+  border-bottom: 1px solid #eee7e2;
+  box-shadow: 0 5px 22px rgba(30, 20, 15, .045);
+}
+.bm-logo, .bm-main-nav a, .bm-account, .bm-search-trigger,
+.bm-menu-trigger { color: #292929; }
+.bm-logo-icon {
+  background: #c8101e;
+  color: #ffffff;
+}
+.bm-main-nav a:hover, .bm-account:hover { color: #c8101e; }
+.bm-cart {
+  background: #ffdf24;
+  color: #7f1018;
+  border: 1px solid #f2ce12;
+  border-radius: 999px;
+  box-shadow: 0 5px 15px rgba(125, 80, 0, .12);
+}
+.bm-cart b {
+  background: #c8101e;
+  color: #ffffff;
+}
+.bm-hero {
+  background: #ffffff;
+  color: #252525;
+}
+.bm-hero-copy { color: #252525; }
+.bm-hero-copy h1 { color: #252525; }
+.bm-hero-copy h1 span { color: #c8101e; }
+.bm-hero-copy p { color: #626262; }
+.bm-hero-kicker { color: #8f0712; }
+.bm-hero-kicker span { background: #ffdf24; }
+.bm-hero-cta {
+  background: #c8101e;
+  color: #ffffff;
+  border: 1px solid #c8101e;
+  border-radius: 999px;
+}
+.bm-hero-cta:hover {
+  background: #a90c18;
+  color: #ffffff;
+}
+.bm-hero-footnote { color: #686868; }
+.bm-hero-visual {
+  background: #fff5c4;
+  border-radius: 36px;
+  overflow: hidden;
+}
+.bm-hero-stamp {
+  background: #ffdf24;
+  color: #8f0712;
+}
+.bm-hero-caption {
+  color: #ffffff;
+}
+.bm-service-bar {
+  background: #fff8e5;
+  color: #8f0712;
+  border-top: 1px solid #f1e6c9;
+  border-bottom: 1px solid #f1e6c9;
+}
+.bm-category-section,
+.bm-products-section {
+  background: #ffffff;
+  color: #242424;
+}
+.bm-category-tabs button {
+  background: #ffffff;
+  border-color: #eee6e1;
+  color: #333333;
+}
+.bm-category-tabs button.active {
+  background: #fff4c2;
+  border-color: #c8101e;
+  color: #9c101b;
+}
+.bm-deal-band {
+  background: #fff8e8;
+  color: #292929;
+  border: 1px solid #f2e8d6;
+}
+.bm-deal-copy h2 { color: #292929; }
+.bm-deal-copy h2 em { color: #c8101e; }
+.bm-deal-copy p, .bm-deal-proof { color: #666666; }
+.bm-deal-eyebrow { color: #9d101b; }
+.bm-deal-cta {
+  background: #c8101e;
+  color: #ffffff !important;
+  border-color: #c8101e;
+  border-radius: 999px;
+}
+.bm-deal-cta:hover {
+  background: #a90c18;
+  color: #ffffff !important;
+}
+.bm-products-search {
+  background: #ffffff;
+  border: 1px solid #e7e0db;
+}
+.bm-clear-filter { color: #c8101e; }
+.bm-load-more {
+  background: #c8101e;
+  color: #ffffff;
+  border-radius: 999px;
+}
+.bm-add-button {
+  background: #c8101e;
+  color: #ffffff;
+  border-radius: 999px;
+}
+.bm-quantity {
+  background: #fff8e5;
+  border: 1px solid #f0dfaa;
+  color: #8f0712;
+  border-radius: 999px;
+}
+.bm-state {
+  background: #ffffff;
+  color: #333333;
+}
+.bm-mobile-nav, .bm-mobile-search {
+  background: #ffffff;
+  color: #252525;
+  border-color: #eee6e1;
+}
