@@ -403,21 +403,6 @@ export default function StorefrontHome({
           <a href="#bm-deals">Offers</a>
         </nav>
 
-        <div className="bm-header-search">
-          <Search size={19} />
-          <input
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder="Search groceries, brands and essentials"
-            aria-label="Search groceries"
-          />
-          {search && (
-            <button type="button" onClick={() => onSearch("")} aria-label="Clear search">
-              <X size={17} />
-            </button>
-          )}
-        </div>
-
         <div className="bm-header-actions">
           <button
             type="button"
